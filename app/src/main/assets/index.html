@@ -47,17 +47,21 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .q .r{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q .r em{font-style:normal;color:var(--c);font-weight:600}
 .calh{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-.legend{display:flex;gap:10px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
-.cal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px}
+.calw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px}
+.cal{display:grid;gap:6px;grid-template-columns:repeat(7,44px)}
 .cal .h{text-align:center;font-size:12px;color:var(--mut);font-weight:600;align-self:end}
-.d{border-radius:9px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--mut);padding:0;position:relative;line-height:1.1;min-height:0}
+.d{border-radius:12px;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:var(--ink);padding:0;position:relative;line-height:1.05;aspect-ratio:1;transition:transform .12s}
+.d:active{transform:scale(.94)}
+.d.we{color:var(--mut)}
+.d small{font-size:10px;font-weight:600;opacity:.9;margin-top:1px}
 .d small{font-size:10px;font-weight:600}
-.d.w{background:var(--g);color:#fff}.d.w.q2{background:var(--c)}
-.d.f{color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.d.f.q2{color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
-.d.l{background:var(--off);color:var(--mut)}
-.d.t::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:3px;background:currentColor}
-.d.t:not(.w):not(.f)::after{background:var(--c)}
+.d.w{background:var(--g);color:#fff;font-weight:700;box-shadow:0 1px 2px #00463c33}.d.w.q2{background:var(--c);box-shadow:0 1px 2px #ff6f5944}
+.d.l{background:repeating-linear-gradient(135deg,var(--off) 0 6px,var(--card) 6px 12px);color:var(--mut)}
+.d.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.d.e{visibility:hidden}
+.legend.b{margin-top:10px;justify-content:center}
 .yr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 .mt{border:0;border-radius:12px;background:var(--card);text-align:left;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;border-top:5px solid var(--g);min-height:0;overflow:hidden}
 .mt.now{box-shadow:inset 0 0 0 2px var(--c)}
@@ -112,7 +116,6 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .chips button{height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
 .chips button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
-.chips button[data-k=f][aria-pressed=true]{background:var(--c);border-color:var(--c)}
 .chips button[data-k=l][aria-pressed=true]{background:var(--mut);border-color:var(--mut)}
 #shH{display:none}
 .mdet .qs{margin-bottom:12px}
@@ -125,7 +128,7 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 .info h4{margin:0 0 6px;font-size:18px}
 .info p{margin:0 0 6px;font-size:15px;color:var(--ink)}
 .info button{margin-top:10px}
-@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.tt h1{font-size:21px}.d{font-size:14px}}
+@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
 </head>
@@ -144,11 +147,10 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 <main>
   <section class="view on" id="vMes">
     <div class="qs" id="qs"></div>
-    <div class="calh">
-      <div class="legend"><span><i style="background:var(--g)"></i>1ra</span><span><i style="background:var(--c)"></i>2da</span><span><i style="box-shadow:inset 0 0 0 2px var(--mut)"></i>Falta</span><span><i style="background:var(--off)"></i>Feriado</span></div>
-      <button class="i" type="button" data-i="cal" aria-label="Qué es esto"></button>
+    <div class="calw" id="calw">
+      <div class="cal" id="cal"></div>
+      <div class="legend b"><span><i style="background:var(--g)"></i>1ra quincena</span><span><i style="background:var(--c)"></i>2da quincena</span><span><i style="background:repeating-linear-gradient(135deg,var(--off) 0 3px,var(--card) 3px 6px)"></i>Libre</span><button class="i" type="button" data-i="cal" aria-label="Qué es esto"></button></div>
     </div>
-    <div class="cal" id="cal"></div>
   </section>
   <section class="view" id="vAno">
     <div class="yh"><span>Toca un mes para ver el detalle</span><button class="i" type="button" data-i="year" aria-label="Qué es esto"></button></div>
@@ -203,13 +205,12 @@ textarea.in{height:100px;padding:10px;font-size:13px}
     <div class="ph"><h3 class="T" id="shT">Día</h3><button class="i" type="button" data-i="est" aria-label="Qué es esto"></button></div>
     <p class="sub" id="shS"></p>
     <div class="chips" id="shK">
-      <button type="button" data-k="n">Normal</button><button type="button" data-k="h">Otras horas</button>
-      <button type="button" data-k="f">Falta</button><button type="button" data-k="l">Feriado / libre</button>
+      <button type="button" data-k="w">Día trabajado</button><button type="button" data-k="l">Día libre</button>
     </div>
     <div id="shH">
       <div class="row2"><div class="fld"><div class="lab">Entrada</div><input class="in" id="shA" type="time"></div><div class="fld"><div class="lab">Salida</div><input class="in" id="shB" type="time"></div></div>
-      <div class="fld"><div class="lab">Nota (opcional)</div><input class="in" id="shN" type="text" maxlength="80"></div>
-      <button class="btn" id="shOk" type="button" style="margin-top:0">Guardar horas</button>
+      <p class="note" id="shTot" style="margin-bottom:10px"></p>
+      <button class="btn" id="shOk" type="button" style="margin-top:0">Guardar día trabajado</button>
     </div>
     <button class="btn s" id="shX" type="button">Cerrar</button>
   </div>
@@ -233,19 +234,19 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const DS=['L','M','Mi','J','V','S','D'];
-const KN={n:'Normal',h:'Otras horas',f:'Falta',l:'Feriado / libre'};
+const KN={n:'Día trabajado',h:'Día trabajado',l:'Día libre'};
 const INFO={
-  total:['Total de horas','Suma de las horas de todos los días trabajados del mes, incluidos los días que todavía no llegan, calculados con tu horario normal.','Las faltas y los feriados no suman horas. "Hasta hoy" cuenta solo los días que ya pasaron, incluido hoy.'],
+  total:['Total de horas','Suma de las horas de todos los días trabajados del mes, incluidos los que todavía no llegan, con tu horario de Ajustes.','Los días libres no suman horas. "Hasta hoy" cuenta solo los días que ya pasaron, incluido hoy.'],
   totalY:['Total del año','Suma de las horas de los 12 meses. "Hasta hoy" cuenta solo los días que ya pasaron.'],
-  q1:['1ra quincena','Del día 1 al 15 del mes. Muestra las horas trabajadas, cuántos días trabajaste y cuántas faltas y feriados marcaste.'],
-  q2:['2da quincena','Del día 16 al último día del mes. Muestra las horas trabajadas, cuántos días trabajaste y cuántas faltas y feriados marcaste.'],
-  cal:['Calendario','Toca un día para marcarlo. Verde es la 1ra quincena y coral la 2da.','Un día con borde es una falta; gris es feriado o día libre. Los días de trabajo que no toques cuentan solos con tu horario normal. El punto marca hoy.'],
+  q1:['1ra quincena','Del día 1 al 15 del mes: horas trabajadas, días trabajados y días de trabajo que marcaste como libres.'],
+  q2:['2da quincena','Del día 16 al último día del mes: horas trabajadas, días trabajados y días de trabajo que marcaste como libres.'],
+  cal:['Calendario','Toca un día para marcarlo como trabajado o libre. Verde es la 1ra quincena y coral la 2da.','Un día rayado es un día de trabajo que marcaste libre. Si un día tiene un horario distinto al de Ajustes, sus horas aparecen debajo del número. El aro marca hoy.'],
   year:['Vista del año','Cada cuadro es un mes con su total de horas y sus días trabajados. La barra muestra cuánto fue de la 1ra (verde) y de la 2da quincena (coral).','Toca un mes para ver su detalle.'],
-  est:['Cómo marcar un día','Normal: trabajaste tu horario de siempre.','Otras horas: trabajaste un horario distinto, o trabajaste un día libre. Escribe la hora de entrada y de salida.','Falta: no trabajaste ese día. No suma horas.','Feriado / libre: día que no se trabaja. No suma horas y no cuenta como falta.'],
+  est:['Cómo marcar un día','Día trabajado: cuenta las horas entre la entrada y la salida. Vienen puestas las de Ajustes; cámbialas si ese día fue distinto.','Día libre: no suma horas.'],
   nm:['Nombre','Tu nombre o el de tu empresa. Se muestra arriba en la pantalla principal y en el botón de perfil.'],
   t1:['Entrada','La hora a la que normalmente empiezas a trabajar. Se usa para calcular las horas de cada día normal.'],
   t2:['Salida','La hora a la que normalmente terminas. Se usa para calcular las horas de cada día normal.'],
-  br:['Descanso sin pagar','Minutos de almuerzo o descanso que no se cobran. Se restan de cada día normal.','Ejemplo: entrada 6:00, salida 16:00 y 30 minutos de descanso = 9:30 horas por día.'],
+  br:['Descanso sin pagar','Minutos de almuerzo o descanso que no se cobran. Se restan de cada día trabajado.','Ejemplo: entrada 6:00, salida 16:00 y 30 minutos de descanso = 9:30 horas por día.'],
   dias:['Días de trabajo','Los días de la semana en que trabajas normalmente. Esos días cuentan solos con tu horario; los demás quedan libres.'],
   up:['Actualizaciones','La app revisa en GitHub si hay una versión nueva cada vez que la abres. Si hay una, verás un punto coral en tu botón de perfil.','Toca "Descargar e instalar": se baja el archivo, lo abres y tocas Actualizar. Tus horas y ajustes se conservan.'],
   res:['Respaldo','Exportar respaldo guarda una copia de tu horario y de todos los días que marcaste.','Para pasar tus datos a otro teléfono, abre esa copia, copia el texto y pégalo en "Pegar respaldo para restaurar".']
@@ -268,19 +269,21 @@ const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
 const plural=(n,s,p)=>`${n} ${n===1?s:p}`;
 function day(y,m,d){
   const k=key(y,m,d),r=S.rec[k],sch=!!S.cfg.d[wd(y,m,d)];
-  const kind=r?r.k:(sch?'n':'');
-  const min=kind==='n'?planMin():kind==='h'?spanMin(r.a,r.b,0):0;
-  const time=kind==='n'?`${S.cfg.t1}–${S.cfg.t2}`:kind==='h'?`${r.a}–${r.b}`:'';
-  return{k,d,y,m,w:wd(y,m,d),kind,sch,min,time,past:k<=TODAY,note:r&&r.n||''};
+  // r.k: 'h' = trabajado con su horario; 'l' (o 'f' de versiones anteriores) = libre; 'n' = trabajado normal
+  const kind=r?(r.k==='h'||r.k==='n'?r.k:'l'):(sch?'n':'');
+  const min=kind==='n'?planMin():kind==='h'?spanMin(r.a,r.b,S.cfg.br):0;
+  const a=kind==='h'?r.a:S.cfg.t1,b=kind==='h'?r.b:S.cfg.t2;
+  const custom=kind==='h'&&(a!==S.cfg.t1||b!==S.cfg.t2||!sch);
+  return{k,d,y,m,w:wd(y,m,d),kind,sch,min,a,b,custom,time:kind==='n'||kind==='h'?`${a}–${b}`:'',past:k<=TODAY};
 }
 function month(y,m){
-  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,f:0,l:0,days:[]}));
+  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,l:0,days:[]}));
   for(let d=1;d<=n;d++){const x=day(y,m,d),z=q[d<=15?0:1];z.days.push(x);z.min+=x.min;if(x.past)z.mp+=x.min;
-    if(x.kind==='n'||x.kind==='h')z.w++;else if(x.kind==='f')z.f++;else if(x.kind==='l'&&x.sch)z.l++}
+    if(x.kind==='n'||x.kind==='h')z.w++;else if(x.kind==='l'&&x.sch)z.l++}
   const t=k=>q[0][k]+q[1][k];
-  return{n,q,first:wd(y,m,1),min:t('min'),mp:t('mp'),w:t('w'),f:t('f'),l:t('l')};
+  return{n,q,first:wd(y,m,1),min:t('min'),mp:t('mp'),w:t('w'),l:t('l')};
 }
-const qLine=z=>`${plural(z.w,'día','días')}`+(z.f?` · <em>${plural(z.f,'falta','faltas')}</em>`:'')+(z.l?` · ${plural(z.l,'feriado','feriados')}`:'');
+const qLine=z=>`${plural(z.w,'día trabajado','días trabajados')}`+(z.l?` · ${plural(z.l,'libre','libres')}`:'');
 const qCards=(r,info)=>r.q.map((z,i)=>`<div class="q ${i?'b':''}"><h3><span>${i?'2da · 16–'+r.n:'1ra · 1–15'}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="Qué es esto"></button>`:''}</h3><div class="big T">${hm(z.min)}</div><div class="r">${qLine(z)}</div></div>`).join('');
 function render(){
   const yearV=VIEW==='vAno';
@@ -289,29 +292,39 @@ function render(){
   $('hS').textContent=S.cfg.nm||`Horario ${S.cfg.t1}–${S.cfg.t2}`;
   document.querySelector('.hero .i').dataset.i=yearV?'totalY':'total';
   if(yearV){
-    let tot=0,tp=0,w=0,f=0;const ms=MES.map((_,i)=>{const r=month(Y,i);tot+=r.min;tp+=r.mp;w+=r.w;f+=r.f;return r});
+    let tot=0,tp=0,w=0;const ms=MES.map((_,i)=>{const r=month(Y,i);tot+=r.min;tp+=r.mp;w+=r.w;return r});
     const max=Math.max(1,...ms.map(r=>r.min));
     $('hT').textContent=`Año ${Y}`;$('hN').textContent=hm(tot);
-    $('hD').textContent=`${plural(w,'día trabajado','días trabajados')}`+(f?` · ${plural(f,'falta','faltas')}`:'')+` · ${hm(tp)} hasta hoy`;
+    $('hD').textContent=`${plural(w,'día trabajado','días trabajados')} · ${hm(tp)} hasta hoy`;
     $('yr').innerHTML=ms.map((r,i)=>`<button type="button" class="mt ${Y===now.getFullYear()&&i===now.getMonth()?'now':''}" data-m="${i}" aria-label="${MES[i]}: ${hm(r.min)} horas">
       <span class="n">${MES[i].slice(0,3)}</span><span class="v T">${hm(r.min)}</span>
-      <span class="s">${plural(r.w,'día','días')}${r.f?` · <em>${plural(r.f,'falta','faltas')}</em>`:''}</span>
+      <span class="s">${plural(r.w,'día','días')}</span>
       <span class="bar"><span style="width:${r.q[0].min/max*100}%;background:var(--g)"></span><span style="width:${r.q[1].min/max*100}%;background:var(--c)"></span></span></button>`).join('');
     return;
   }
   const r=month(Y,M);
   $('hT').textContent=`${MES[M]} ${Y}`;$('hN').textContent=hm(r.min);
-  $('hD').textContent=`${plural(r.w,'día trabajado','días trabajados')}`+(r.f?` · ${plural(r.f,'falta','faltas')}`:'')+` · ${hm(r.mp)} hasta hoy`;
+  $('hD').textContent=`${plural(r.w,'día trabajado','días trabajados')} · ${hm(r.mp)} hasta hoy`;
   $('qs').innerHTML=qCards(r,true);
-  const rows=Math.ceil((r.first+r.n)/7);
-  $('cal').style.gridTemplateRows=`auto repeat(${rows},minmax(0,1fr))`;
-  let c=DS.map(s=>`<div class="h">${s}</div>`).join('')+'<div></div>'.repeat(r.first);
+  ROWS=Math.ceil((r.first+r.n)/7);
+  let c=DS.map(s=>`<div class="h">${s}</div>`).join('')+'<div class="d e"></div>'.repeat(r.first);
   r.q.forEach((z,qi)=>z.days.forEach(x=>{
-    const cls=(x.kind==='n'||x.kind==='h'?'w':x.kind)+(qi?' q2':'')+(x.k===TODAY?' t':'');
-    const sub=x.kind==='h'?hm(x.min):x.kind==='f'?'falta':x.kind==='l'&&x.sch?'libre':'';
-    c+=`<button type="button" class="d ${cls}" data-d="${x.d}" aria-label="${x.d}, ${KN[x.kind]||'sin trabajo'}">${x.d}${sub?`<small>${sub}</small>`:''}</button>`}));
-  $('cal').innerHTML=c;
+    const wk=x.kind==='n'||x.kind==='h';
+    const cls=(wk?'w':x.kind==='l'&&x.sch?'l':'')+(qi?' q2':'')+(x.w>4?' we':'')+(x.k===TODAY?' t':'');
+    const sub=wk&&x.custom?hm(x.min):x.kind==='l'&&x.sch?'libre':'';
+    c+=`<button type="button" class="d ${cls}" data-d="${x.d}" aria-label="${x.d}, ${wk?'trabajado '+hm(x.min):'libre'}">${x.d}${sub?`<small>${sub}</small>`:''}</button>`}));
+  $('cal').innerHTML=c;fitCal();
 }
+// días cuadrados: el tamaño se calcula con el espacio disponible
+let ROWS=6;
+function fitCal(){
+  const w=$('calw'),cal=$('cal');if(!w.clientHeight)return;
+  const gap=6,leg=34,head=18;
+  const sz=Math.max(28,Math.floor(Math.min((w.clientWidth-gap*6)/7,(w.clientHeight-leg-head-gap*ROWS)/ROWS,64)));
+  cal.style.gridTemplateColumns=`repeat(7,${sz}px)`;cal.style.gridTemplateRows=`${head}px repeat(${ROWS},${sz}px)`;
+  cal.style.fontSize='';cal.querySelectorAll('.d').forEach(d=>d.style.fontSize=sz<40?'14px':sz>54?'18px':'');
+}
+const calRO=new ResizeObserver(fitCal);calRO.observe($('calw'));
 function renderAj(){
   $('cNm').value=S.cfg.nm||'';$('cT1').value=S.cfg.t1;$('cT2').value=S.cfg.t2;$('cBr').value=S.cfg.br||0;
   $('cDay').textContent=`Un día normal cuenta ${hm(planMin())} horas.`;
@@ -322,27 +335,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('.i');if(!b)retur
   const t=INFO[b.dataset.i];if(!t)return;$('infoT').textContent=t[0];$('infoP').innerHTML=t.slice(1).map(p=>`<p>${esc(p)}</p>`).join('');$('info').classList.add('on')},true);
 $('infoX').onclick=()=>$('info').classList.remove('on');
 $('info').onclick=e=>{if(e.target===$('info'))$('info').classList.remove('on')};
-// editar día: un toque guarda Normal, Falta o Feriado
+// editar día: Día libre se guarda con un toque; Día trabajado deja ajustar entrada y salida
 let ED=null;
+const press=k=>[...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+function shTotal(){const m=spanMin($('shA').value,$('shB').value,S.cfg.br);
+  $('shTot').textContent=m>0?`Cuenta ${hm(m)} horas`+(S.cfg.br?` (descontando ${S.cfg.br} min de descanso)`:''):'La salida tiene que ser después de la entrada.'}
 function mark(k){
-  if(k==='h'){$('shH').style.display='block';[...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='h'));return}
-  const n=(S.rec[ED.k]||{}).n||'',def=ED.sch?'n':'l';
-  if(k===def&&!n)delete S.rec[ED.k];else S.rec[ED.k]={k,n};
+  if(k==='w'){press('w');$('shH').style.display='block';shTotal();return}
+  if(ED.sch)S.rec[ED.k]={k:'l'};else delete S.rec[ED.k];
   store();closeSh();render();
 }
 function openDay(d){
-  const x=day(Y,M,d),r=S.rec[x.k];ED={k:x.k,sch:x.sch};
+  const x=day(Y,M,d);ED={k:x.k,sch:x.sch};
   $('shT').textContent=`${DN[x.w]} ${d} de ${MES[M].toLowerCase()}`;
-  $('shS').textContent=x.sch?`Horario normal ${S.cfg.t1}–${S.cfg.t2} · ${hm(planMin())} horas`:'Día libre en tu horario. Usa "Otras horas" si trabajaste.';
-  $('shA').value=r&&r.a||S.cfg.t1;$('shB').value=r&&r.b||S.cfg.t2;$('shN').value=r&&r.n||'';
-  [...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(x.kind||'l')));
-  $('shH').style.display=x.kind==='h'?'block':'none';$('sh').classList.add('on');
+  $('shS').textContent=x.sch?'Día de trabajo en tu horario':'Día libre en tu horario';
+  $('shA').value=x.a;$('shB').value=x.b;
+  const wk=x.kind==='n'||x.kind==='h';press(wk?'w':'l');
+  $('shH').style.display=wk?'block':'none';if(wk)shTotal();$('sh').classList.add('on');
 }
+$('shA').oninput=shTotal;$('shB').oninput=shTotal;
 const closeSh=()=>$('sh').classList.remove('on');
 $('shK').onclick=e=>{const b=e.target.closest('button');if(b)mark(b.dataset.k)};
 $('shOk').onclick=()=>{const a=$('shA').value,b=$('shB').value;
-  if(spanMin(a,b,0)<=0){$('shS').textContent='La salida tiene que ser después de la entrada.';return}
-  S.rec[ED.k]={k:'h',a,b,n:$('shN').value.trim().slice(0,80)};store();closeSh();render()};
+  if(spanMin(a,b,S.cfg.br)<=0){shTotal();return}
+  if(ED.sch&&a===S.cfg.t1&&b===S.cfg.t2)delete S.rec[ED.k];else S.rec[ED.k]={k:'h',a,b};
+  store();closeSh();render()};
 $('shX').onclick=closeSh;$('sh').onclick=e=>{if(e.target===$('sh'))closeSh()};
 $('cal').onclick=e=>{const b=e.target.closest('.d');if(b)openDay(+b.dataset.d)};
 // detalle de un mes desde la vista Año
@@ -351,9 +368,9 @@ function openMonth(m){MD=m;const r=month(Y,m);
   $('mdT').textContent=`${MES[m]} ${Y}`;$('mdN').textContent=`${hm(r.min)} h`;
   $('mdS').textContent=`${plural(r.w,'día trabajado','días trabajados')} · ${hm(r.mp)} hasta hoy`;
   $('mdQ').innerHTML=qCards(r,false);
-  const odd=[];r.q.forEach(z=>z.days.forEach(x=>{if(x.kind==='h'||x.kind==='f'||(x.kind==='l'&&x.sch))odd.push(x)}));
-  $('mdB').innerHTML=[['Horas 1ra quincena',hm(r.q[0].min)],['Horas 2da quincena',hm(r.q[1].min)],['Días trabajados',r.w],['Faltas',r.f],['Feriados / libres',r.l]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')
-    +odd.map(x=>`<tr><td>${DN[x.w]} ${x.d} · ${KN[x.kind]}${x.note?` <small style="color:var(--mut)">${esc(x.note)}</small>`:''}</td><td>${x.kind==='h'?`${x.time} = ${hm(x.min)}`:'–'}</td></tr>`).join('');
+  const odd=[];r.q.forEach(z=>z.days.forEach(x=>{if(((x.kind==='h'||x.kind==='n')&&x.custom)||(x.kind==='l'&&x.sch))odd.push(x)}));
+  $('mdB').innerHTML=[['Horas 1ra quincena',hm(r.q[0].min)],['Horas 2da quincena',hm(r.q[1].min)],['Días trabajados',r.w],['Días de trabajo marcados libres',r.l]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')
+    +odd.map(x=>`<tr><td>${DN[x.w]} ${x.d} · ${KN[x.kind]}</td><td>${x.kind==='l'?'–':`${x.time} = ${hm(x.min)}`}</td></tr>`).join('');
   $('md').classList.add('on')}
 $('yr').onclick=e=>{const b=e.target.closest('.mt');if(b)openMonth(+b.dataset.m)};
 $('mdX').onclick=()=>$('md').classList.remove('on');$('md').onclick=e=>{if(e.target===$('md'))$('md').classList.remove('on')};
@@ -389,8 +406,9 @@ $('bImp').onclick=()=>{try{const s=JSON.parse($('bTxt').value);if(!s||!s.cfg||!s
 
 // actualizaciones (GitHub Releases)
 const REPO='marcos050122/ControlHoras';
-const VERSION=(A&&A.version)?A.version():'1.1.0';
+const VERSION=(A&&A.version)?A.version():'1.2.0';
 const CHANGELOG=[
+  ['1.2.0','2026-12-02',['Al tocar un día eliges solo entre Día trabajado y Día libre','Día trabajado trae la entrada y salida de Ajustes y puedes cambiarlas para ese día','Días del calendario cuadrados y con un diseño más limpio','El descanso sin pagar se descuenta de todos los días trabajados']],
   ['1.1.0','2026-12-02',['Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista','Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos','Vista del año con los 12 meses en cuadros; toca uno para ver su detalle','Botón de información (i) que explica cada dato','Ajustes y respaldo en el menú de perfil','Actualizaciones desde GitHub con un toque']],
   ['1.0.0','2026-12-01',['Primera versión: calendario por quincena, faltas, feriados y otras horas']]
 ];

@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.2.0
+- Al tocar un día eliges solo entre Día trabajado y Día libre
+- Día trabajado trae la entrada y salida de Ajustes y puedes cambiarlas para ese día
+- Días del calendario cuadrados y con un diseño más limpio
+- El descanso sin pagar se descuenta de todos los días trabajados
+
 ## 1.1.0
 - Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista
 - Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos
