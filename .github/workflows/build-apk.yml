@@ -26,14 +26,15 @@ jobs:
       - uses: actions/setup-java@v4
         if: steps.v.outputs.skip != '1'
         with: { distribution: temurin, java-version: '17' }
-      - uses: android-actions/setup-android@v3
-        if: steps.v.outputs.skip != '1'
       - name: Preparar llave de firma
         if: steps.v.outputs.skip != '1'
         env: { KEYSTORE_BASE64: '${{ secrets.KEYSTORE_BASE64 }}' }
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "Falta el secreto KEYSTORE_BASE64"; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Aceptar licencias del SDK (ya viene instalado en GitHub)
+        if: steps.v.outputs.skip != '1'
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Compilar APK
         if: steps.v.outputs.skip != '1'
         env:
