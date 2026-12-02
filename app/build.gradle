@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// La versión viene de la etiqueta de GitHub (v1.2.0 -> 1.2.0). Local: valores por defecto.
+def vName = project.findProperty('vName') ?: '1.1.0'
+def vCode = (project.findProperty('vCode') ?: '2') as Integer
+
+// Llave de firma: nunca va en el repositorio.
+// En GitHub viene de los secretos; en la PC, de keystore.properties (ignorado por git).
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+def ksPath = System.getenv('KEYSTORE_FILE') ?: ks.getProperty('storeFile')
+def ksPass = System.getenv('KEYSTORE_PASSWORD') ?: ks.getProperty('storePassword')
+
+android {
+    namespace 'com.ym.horas'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.ym.horas'
+        minSdk 29
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias 'controlhoras'
+                keyPassword ksPass
+            }
+        }
+    }
+    buildTypes {
+        // Misma llave en todas las compilaciones: cada versión se instala encima sin borrar datos.
+        debug { if (ksPath) signingConfig signingConfigs.release }
+        release {
+            minifyEnabled false
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

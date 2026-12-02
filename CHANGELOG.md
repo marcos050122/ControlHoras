@@ -1,0 +1,12 @@
+# Novedades
+
+## 1.1.0
+- Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista
+- Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos
+- Vista del año con los 12 meses en cuadros; toca uno para ver su detalle
+- Botón de información (i) que explica cada dato
+- Ajustes y respaldo en el menú de perfil
+- Actualizaciones desde GitHub con un toque
+
+## 1.0.0
+- Primera versión: calendario por quincena, faltas, feriados y otras horas

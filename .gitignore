@@ -1,0 +1,14 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+*.apk
+captures/
+# Llave de firma: nunca al repositorio
+*.keystore
+*.jks
+keystore.properties
+keystore-base64.txt

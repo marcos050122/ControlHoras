@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00463c">
+<title>Control de horas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm crew tool; one tap per day, nothing to scroll
+   IDEA: the time card the client liked: green band, coral total, quincena cards, calendar
+   PICTURE: the month calendar filling the screen, green 1ra quincena, coral 2da
+   COLOUR and TYPE: #00463c green, #ff6f59 coral, #e6f5c8 lime-white; Inter Tight + Inter, Roboto offline
+   LAYOUT: fixed-height app: header with month arrows, cards, calendar, two bottom tabs */
+:root{color-scheme:light dark;--g:#00463c;--c:#ff6f59;--lime:#e6f5c8;
+--bg:light-dark(#ffffff,#0b1f1b);--ink:light-dark(#0f1d1a,#e9f2ee);--mut:light-dark(#5b6b67,#9fb3ad);
+--line:light-dark(#e3e9e7,#1e3a34);--card:light-dark(#f4f7f6,#112b26);--off:light-dark(#dfe5e3,#2a3d39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.T{font-family:"Inter Tight",Inter,system-ui,Roboto,sans-serif}
+header{flex:none;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px}
+.mh{display:flex;align-items:center;gap:6px}
+.ib{width:44px;height:44px;flex:none;border-radius:22px;border:0;background:#ffffff1f;color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.tt{flex:1;text-align:center}
+.tt h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+.tt p{margin:1px 0 0;font-size:13px;color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf{background:var(--lime);color:var(--g);font-weight:800;font-size:17px}
+.pf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hero{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.hero b{font-size:clamp(38px,11vw,52px);line-height:1;font-weight:800;color:var(--c);white-space:nowrap}
+.hero span{color:var(--lime);font-size:16px}
+.hs{text-align:center;color:var(--lime);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i{width:28px;height:28px;flex:none;border-radius:14px;border:0;background:transparent;padding:0;display:inline-grid;place-items:center;color:var(--mut)}
+.i::before{content:"i";width:18px;height:18px;border-radius:9px;border:1.5px solid currentColor;font:700 11px/15px Inter,sans-serif;text-align:center;display:block}
+header .i{color:var(--lime)}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6px;width:100%;max-width:560px;margin:0 auto}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.qs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{border-radius:12px;padding:6px 8px 8px 10px;background:var(--card);border-top:5px solid var(--g);position:relative}
+.q.b{border-top-color:var(--c)}
+.q h3{margin:0;font-size:12px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
+.q h3 .i{margin:-4px -4px -4px 0}
+.q .big{font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}
+.q .r{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .r em{font-style:normal;color:var(--c);font-weight:600}
+.calh{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.cal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--mut);font-weight:600;align-self:end}
+.d{border-radius:9px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--mut);padding:0;position:relative;line-height:1.1;min-height:0}
+.d small{font-size:10px;font-weight:600}
+.d.w{background:var(--g);color:#fff}.d.w.q2{background:var(--c)}
+.d.f{color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.d.f.q2{color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.d.l{background:var(--off);color:var(--mut)}
+.d.t::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:3px;background:currentColor}
+.d.t:not(.w):not(.f)::after{background:var(--c)}
+.yr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+.mt{border:0;border-radius:12px;background:var(--card);text-align:left;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;border-top:5px solid var(--g);min-height:0;overflow:hidden}
+.mt.now{box-shadow:inset 0 0 0 2px var(--c)}
+.mt .n{font-size:14px;font-weight:700}
+.mt .v{font-size:clamp(18px,5.6vw,26px);font-weight:800;line-height:1.1;white-space:nowrap}
+.mt .s{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .s em{font-style:normal;color:var(--c);font-weight:600}
+.mt .bar{height:5px;border-radius:3px;background:var(--off);display:flex;overflow:hidden;margin-top:4px}
+.mt .bar span{display:block;height:100%}
+.yh{flex:none;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--mut)}
+nav.tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{height:58px;border:0;background:none;font-weight:600;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=true]{color:var(--c)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.menu{position:fixed;top:calc(60px + env(safe-area-inset-top));right:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004;z-index:8;display:none;min-width:210px;overflow:hidden}
+.menu.on{display:block}
+.menu .who{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.menu .who small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 16px;border:0;background:none;text-align:left;font-size:16px}
+.menu svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column}
+.panel.on{display:flex}
+.pbar{flex:none;display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.pbar h2{margin:0;font-size:22px}
+.pbody{flex:1;overflow:auto;padding:16px;max-width:560px;width:100%;margin:0 auto}
+.pbody h3{font-size:18px;margin:18px 0 8px}
+.lab{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:4px}
+.fld{margin-bottom:14px}
+.in{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+textarea.in{height:100px;padding:10px;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:flex;gap:6px}
+.days button{flex:1 1 0;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.days button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{width:100%;height:50px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:16px;margin-top:10px}
+.btn.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.msg{font-size:14px;color:var(--mut);text-align:center;min-height:20px;margin-top:8px}
+.dot{display:none;width:9px;height:9px;border-radius:5px;background:var(--c);margin-left:auto}.dot.on{display:block}
+.pf{position:relative}.pf.up::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:6px;background:var(--c);border:2px solid var(--g)}
+.upc{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px}
+.upc b{font-size:28px}.upst{font-size:14px;color:var(--mut);text-align:right}.upst.new{color:var(--c);font-weight:700}
+.rel{border-bottom:1px solid var(--line);padding:10px 0}.rel h4{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}.rel h4 small{color:var(--mut);font-weight:500}
+.rel ul{margin:6px 0 0;padding-left:20px;font-size:15px}.rel li{margin:2px 0}
+.note{font-size:14px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:10}
+.sheet.on{display:flex}
+.pane{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.pane .ph{display:flex;align-items:center;justify-content:space-between}
+.pane h3{margin:0;font-size:20px}
+.pane p.sub{margin:2px 0 12px;color:var(--mut);font-size:14px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.chips button{height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
+.chips button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.chips button[data-k=f][aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.chips button[data-k=l][aria-pressed=true]{background:var(--mut);border-color:var(--mut)}
+#shH{display:none}
+.mdet .qs{margin-bottom:12px}
+.mdet table{width:100%;border-collapse:collapse;font-size:15px}
+.mdet td{padding:8px 2px;border-bottom:1px solid var(--line)}
+.mdet td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.info{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:12;padding:24px}
+.info.on{display:flex}
+.info>div{background:var(--bg);border-radius:16px;padding:18px;max-width:420px;width:100%}
+.info h4{margin:0 0 6px;font-size:18px}
+.info p{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.info button{margin-top:10px}
+@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.tt h1{font-size:21px}.d{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mh">
+    <button class="ib" id="prev" type="button" aria-label="Anterior">‹</button>
+    <div class="tt"><h1 class="T" id="hT">Mes</h1><p id="hS"></p></div>
+    <button class="ib" id="next" type="button" aria-label="Siguiente">›</button>
+    <button class="ib pf" id="pf" type="button" aria-label="Perfil y opciones" aria-haspopup="menu"></button>
+  </div>
+  <div class="hero"><b class="T" id="hN">0:00</b><span>horas</span><button class="i" type="button" data-i="total" aria-label="Qué es esto"></button></div>
+  <div class="hs" id="hD"></div>
+</header>
+
+<main>
+  <section class="view on" id="vMes">
+    <div class="qs" id="qs"></div>
+    <div class="calh">
+      <div class="legend"><span><i style="background:var(--g)"></i>1ra</span><span><i style="background:var(--c)"></i>2da</span><span><i style="box-shadow:inset 0 0 0 2px var(--mut)"></i>Falta</span><span><i style="background:var(--off)"></i>Feriado</span></div>
+      <button class="i" type="button" data-i="cal" aria-label="Qué es esto"></button>
+    </div>
+    <div class="cal" id="cal"></div>
+  </section>
+  <section class="view" id="vAno">
+    <div class="yh"><span>Toca un mes para ver el detalle</span><button class="i" type="button" data-i="year" aria-label="Qué es esto"></button></div>
+    <div class="yr" id="yr"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+  <button type="button" data-v="vMes" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mes</button>
+  <button type="button" data-v="vAno" aria-current="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Año</button>
+</nav>
+
+<div class="menu" id="menu" role="menu">
+  <div class="who" id="who"></div>
+  <button type="button" role="menuitem" id="mAj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+  <button type="button" role="menuitem" id="mUp"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>Actualizaciones<span class="dot" id="upDot"></span></button>
+  <button type="button" role="menuitem" id="mRes"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Respaldo</button>
+</div>
+
+<div class="panel" id="pAj" role="dialog" aria-modal="true" aria-labelledby="pAjT">
+  <div class="pbar"><button class="ib" id="pAjX" type="button" aria-label="Volver">‹</button><h2 class="T" id="pAjT">Ajustes</h2></div>
+  <div class="pbody">
+    <div class="fld"><div class="lab"><span>Nombre</span><button class="i" type="button" data-i="nm" aria-label="Qué es esto"></button></div><input class="in" id="cNm" type="text" maxlength="60" placeholder="Nombre"></div>
+    <div class="row2">
+      <div class="fld"><div class="lab"><span>Entrada</span><button class="i" type="button" data-i="t1" aria-label="Qué es esto"></button></div><input class="in" id="cT1" type="time"></div>
+      <div class="fld"><div class="lab"><span>Salida</span><button class="i" type="button" data-i="t2" aria-label="Qué es esto"></button></div><input class="in" id="cT2" type="time"></div>
+    </div>
+    <div class="fld"><div class="lab"><span>Descanso sin pagar (minutos)</span><button class="i" type="button" data-i="br" aria-label="Qué es esto"></button></div><input class="in" id="cBr" type="number" inputmode="numeric" min="0" max="240"></div>
+    <p class="note" id="cDay"></p>
+    <div class="fld"><div class="lab"><span>Días de trabajo</span><button class="i" type="button" data-i="dias" aria-label="Qué es esto"></button></div><div class="days" id="cDays"></div></div>
+    <h3 class="T" id="hRes" style="display:flex;align-items:center;justify-content:space-between">Respaldo<button class="i" type="button" data-i="res" aria-label="Qué es esto"></button></h3>
+    <button class="btn s" id="bExp" type="button" style="margin-top:0">Exportar respaldo</button>
+    <div class="fld" style="margin-top:14px"><div class="lab"><span>Pegar respaldo para restaurar</span></div><textarea class="in" id="bTxt"></textarea></div>
+    <button class="btn s" id="bImp" type="button" style="margin-top:0">Restaurar</button>
+    <div class="msg" id="bMsg" role="status"></div>
+  </div>
+</div>
+
+<div class="panel" id="pUp" role="dialog" aria-modal="true" aria-labelledby="pUpT">
+  <div class="pbar"><button class="ib" id="pUpX" type="button" aria-label="Volver">‹</button><h2 class="T" id="pUpT">Actualizaciones</h2></div>
+  <div class="pbody">
+    <div class="upc"><div><div class="lab" style="margin:0">Versión instalada<button class="i" type="button" data-i="up" aria-label="Qué es esto"></button></div><b class="T" id="upCur"></b></div><div id="upSt" class="upst"></div></div>
+    <button class="btn" id="upBtn" type="button">Buscar actualización</button>
+    <div class="msg" id="upMsg" role="status"></div>
+    <h3 class="T">Novedades</h3>
+    <div id="upLog"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="pane">
+    <div class="ph"><h3 class="T" id="shT">Día</h3><button class="i" type="button" data-i="est" aria-label="Qué es esto"></button></div>
+    <p class="sub" id="shS"></p>
+    <div class="chips" id="shK">
+      <button type="button" data-k="n">Normal</button><button type="button" data-k="h">Otras horas</button>
+      <button type="button" data-k="f">Falta</button><button type="button" data-k="l">Feriado / libre</button>
+    </div>
+    <div id="shH">
+      <div class="row2"><div class="fld"><div class="lab">Entrada</div><input class="in" id="shA" type="time"></div><div class="fld"><div class="lab">Salida</div><input class="in" id="shB" type="time"></div></div>
+      <div class="fld"><div class="lab">Nota (opcional)</div><input class="in" id="shN" type="text" maxlength="80"></div>
+      <button class="btn" id="shOk" type="button" style="margin-top:0">Guardar horas</button>
+    </div>
+    <button class="btn s" id="shX" type="button">Cerrar</button>
+  </div>
+</div>
+
+<div class="sheet" id="md" role="dialog" aria-modal="true" aria-labelledby="mdT">
+  <div class="pane mdet">
+    <div class="ph"><h3 class="T" id="mdT">Mes</h3><span id="mdN" class="T" style="font-size:24px;font-weight:800;color:var(--c)"></span></div>
+    <p class="sub" id="mdS"></p>
+    <div class="qs" id="mdQ"></div>
+    <table><tbody id="mdB"></tbody></table>
+    <div class="row2"><button class="btn s" id="mdX" type="button">Cerrar</button><button class="btn" id="mdGo" type="button">Ver calendario</button></div>
+  </div>
+</div>
+
+<div class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="infoT"><div><h4 class="T" id="infoT"></h4><div id="infoP"></div><button class="btn" id="infoX" type="button">Entendido</button></div></div>
+<div class="info" id="ov"><div><h4 class="T" id="ovP">Copia este texto</h4><textarea class="in" id="ovT" readonly style="height:180px"></textarea><button class="btn" id="ovX" type="button">Cerrar</button></div></div>
+
+<script>
+{
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DS=['L','M','Mi','J','V','S','D'];
+const KN={n:'Normal',h:'Otras horas',f:'Falta',l:'Feriado / libre'};
+const INFO={
+  total:['Total de horas','Suma de las horas de todos los días trabajados del mes, incluidos los días que todavía no llegan, calculados con tu horario normal.','Las faltas y los feriados no suman horas. "Hasta hoy" cuenta solo los días que ya pasaron, incluido hoy.'],
+  totalY:['Total del año','Suma de las horas de los 12 meses. "Hasta hoy" cuenta solo los días que ya pasaron.'],
+  q1:['1ra quincena','Del día 1 al 15 del mes. Muestra las horas trabajadas, cuántos días trabajaste y cuántas faltas y feriados marcaste.'],
+  q2:['2da quincena','Del día 16 al último día del mes. Muestra las horas trabajadas, cuántos días trabajaste y cuántas faltas y feriados marcaste.'],
+  cal:['Calendario','Toca un día para marcarlo. Verde es la 1ra quincena y coral la 2da.','Un día con borde es una falta; gris es feriado o día libre. Los días de trabajo que no toques cuentan solos con tu horario normal. El punto marca hoy.'],
+  year:['Vista del año','Cada cuadro es un mes con su total de horas y sus días trabajados. La barra muestra cuánto fue de la 1ra (verde) y de la 2da quincena (coral).','Toca un mes para ver su detalle.'],
+  est:['Cómo marcar un día','Normal: trabajaste tu horario de siempre.','Otras horas: trabajaste un horario distinto, o trabajaste un día libre. Escribe la hora de entrada y de salida.','Falta: no trabajaste ese día. No suma horas.','Feriado / libre: día que no se trabaja. No suma horas y no cuenta como falta.'],
+  nm:['Nombre','Tu nombre o el de tu empresa. Se muestra arriba en la pantalla principal y en el botón de perfil.'],
+  t1:['Entrada','La hora a la que normalmente empiezas a trabajar. Se usa para calcular las horas de cada día normal.'],
+  t2:['Salida','La hora a la que normalmente terminas. Se usa para calcular las horas de cada día normal.'],
+  br:['Descanso sin pagar','Minutos de almuerzo o descanso que no se cobran. Se restan de cada día normal.','Ejemplo: entrada 6:00, salida 16:00 y 30 minutos de descanso = 9:30 horas por día.'],
+  dias:['Días de trabajo','Los días de la semana en que trabajas normalmente. Esos días cuentan solos con tu horario; los demás quedan libres.'],
+  up:['Actualizaciones','La app revisa en GitHub si hay una versión nueva cada vez que la abres. Si hay una, verás un punto coral en tu botón de perfil.','Toca "Descargar e instalar": se baja el archivo, lo abres y tocas Actualizar. Tus horas y ajustes se conservan.'],
+  res:['Respaldo','Exportar respaldo guarda una copia de tu horario y de todos los días que marcaste.','Para pasar tus datos a otro teléfono, abre esa copia, copia el texto y pégalo en "Pegar respaldo para restaurar".']
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={cfg:{nm:'',t1:'06:00',t2:'16:00',br:0,d:[1,1,1,0,0,0,0]},rec:{}};
+try{const s=JSON.parse(localStorage.getItem('horasApp')||'null');if(s&&s.cfg)S={cfg:{...S.cfg,...s.cfg},rec:s.rec||{}}}catch(e){}
+const store=()=>{try{localStorage.setItem('horasApp',JSON.stringify(S))}catch(e){}};
+const now=new Date(),pad=n=>String(n).padStart(2,'0');
+const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const TODAY=key(now.getFullYear(),now.getMonth(),now.getDate());
+let Y=now.getFullYear(),M=now.getMonth(),VIEW='vMes';
+const wd=(y,m,d)=>(new Date(y,m,d).getDay()+6)%7;
+const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
+const spanMin=(a,b,br)=>Math.max(0,toMin(b)-toMin(a)-(br||0));
+const planMin=()=>spanMin(S.cfg.t1,S.cfg.t2,S.cfg.br);
+const hm=m=>{m=Math.round(m);return `${Math.floor(m/60)}:${pad(m%60)}`};
+const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
+const plural=(n,s,p)=>`${n} ${n===1?s:p}`;
+function day(y,m,d){
+  const k=key(y,m,d),r=S.rec[k],sch=!!S.cfg.d[wd(y,m,d)];
+  const kind=r?r.k:(sch?'n':'');
+  const min=kind==='n'?planMin():kind==='h'?spanMin(r.a,r.b,0):0;
+  const time=kind==='n'?`${S.cfg.t1}–${S.cfg.t2}`:kind==='h'?`${r.a}–${r.b}`:'';
+  return{k,d,y,m,w:wd(y,m,d),kind,sch,min,time,past:k<=TODAY,note:r&&r.n||''};
+}
+function month(y,m){
+  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,f:0,l:0,days:[]}));
+  for(let d=1;d<=n;d++){const x=day(y,m,d),z=q[d<=15?0:1];z.days.push(x);z.min+=x.min;if(x.past)z.mp+=x.min;
+    if(x.kind==='n'||x.kind==='h')z.w++;else if(x.kind==='f')z.f++;else if(x.kind==='l'&&x.sch)z.l++}
+  const t=k=>q[0][k]+q[1][k];
+  return{n,q,first:wd(y,m,1),min:t('min'),mp:t('mp'),w:t('w'),f:t('f'),l:t('l')};
+}
+const qLine=z=>`${plural(z.w,'día','días')}`+(z.f?` · <em>${plural(z.f,'falta','faltas')}</em>`:'')+(z.l?` · ${plural(z.l,'feriado','feriados')}`:'');
+const qCards=(r,info)=>r.q.map((z,i)=>`<div class="q ${i?'b':''}"><h3><span>${i?'2da · 16–'+r.n:'1ra · 1–15'}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="Qué es esto"></button>`:''}</h3><div class="big T">${hm(z.min)}</div><div class="r">${qLine(z)}</div></div>`).join('');
+function render(){
+  const yearV=VIEW==='vAno';
+  $('pf').innerHTML=S.cfg.nm?esc(S.cfg.nm.trim()[0].toUpperCase()):'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  $('who').innerHTML=`${esc(S.cfg.nm||'Sin nombre')}<small>Horario ${S.cfg.t1}–${S.cfg.t2} · ${hm(planMin())} h/día</small>`;
+  $('hS').textContent=S.cfg.nm||`Horario ${S.cfg.t1}–${S.cfg.t2}`;
+  document.querySelector('.hero .i').dataset.i=yearV?'totalY':'total';
+  if(yearV){
+    let tot=0,tp=0,w=0,f=0;const ms=MES.map((_,i)=>{const r=month(Y,i);tot+=r.min;tp+=r.mp;w+=r.w;f+=r.f;return r});
+    const max=Math.max(1,...ms.map(r=>r.min));
+    $('hT').textContent=`Año ${Y}`;$('hN').textContent=hm(tot);
+    $('hD').textContent=`${plural(w,'día trabajado','días trabajados')}`+(f?` · ${plural(f,'falta','faltas')}`:'')+` · ${hm(tp)} hasta hoy`;
+    $('yr').innerHTML=ms.map((r,i)=>`<button type="button" class="mt ${Y===now.getFullYear()&&i===now.getMonth()?'now':''}" data-m="${i}" aria-label="${MES[i]}: ${hm(r.min)} horas">
+      <span class="n">${MES[i].slice(0,3)}</span><span class="v T">${hm(r.min)}</span>
+      <span class="s">${plural(r.w,'día','días')}${r.f?` · <em>${plural(r.f,'falta','faltas')}</em>`:''}</span>
+      <span class="bar"><span style="width:${r.q[0].min/max*100}%;background:var(--g)"></span><span style="width:${r.q[1].min/max*100}%;background:var(--c)"></span></span></button>`).join('');
+    return;
+  }
+  const r=month(Y,M);
+  $('hT').textContent=`${MES[M]} ${Y}`;$('hN').textContent=hm(r.min);
+  $('hD').textContent=`${plural(r.w,'día trabajado','días trabajados')}`+(r.f?` · ${plural(r.f,'falta','faltas')}`:'')+` · ${hm(r.mp)} hasta hoy`;
+  $('qs').innerHTML=qCards(r,true);
+  const rows=Math.ceil((r.first+r.n)/7);
+  $('cal').style.gridTemplateRows=`auto repeat(${rows},minmax(0,1fr))`;
+  let c=DS.map(s=>`<div class="h">${s}</div>`).join('')+'<div></div>'.repeat(r.first);
+  r.q.forEach((z,qi)=>z.days.forEach(x=>{
+    const cls=(x.kind==='n'||x.kind==='h'?'w':x.kind)+(qi?' q2':'')+(x.k===TODAY?' t':'');
+    const sub=x.kind==='h'?hm(x.min):x.kind==='f'?'falta':x.kind==='l'&&x.sch?'libre':'';
+    c+=`<button type="button" class="d ${cls}" data-d="${x.d}" aria-label="${x.d}, ${KN[x.kind]||'sin trabajo'}">${x.d}${sub?`<small>${sub}</small>`:''}</button>`}));
+  $('cal').innerHTML=c;
+}
+function renderAj(){
+  $('cNm').value=S.cfg.nm||'';$('cT1').value=S.cfg.t1;$('cT2').value=S.cfg.t2;$('cBr').value=S.cfg.br||0;
+  $('cDay').textContent=`Un día normal cuenta ${hm(planMin())} horas.`;
+  $('cDays').innerHTML=DS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${!!S.cfg.d[i]}" aria-label="${DN[i]}">${s}</button>`).join('');
+}
+// info
+document.addEventListener('click',e=>{const b=e.target.closest('.i');if(!b)return;e.stopPropagation();
+  const t=INFO[b.dataset.i];if(!t)return;$('infoT').textContent=t[0];$('infoP').innerHTML=t.slice(1).map(p=>`<p>${esc(p)}</p>`).join('');$('info').classList.add('on')},true);
+$('infoX').onclick=()=>$('info').classList.remove('on');
+$('info').onclick=e=>{if(e.target===$('info'))$('info').classList.remove('on')};
+// editar día: un toque guarda Normal, Falta o Feriado
+let ED=null;
+function mark(k){
+  if(k==='h'){$('shH').style.display='block';[...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='h'));return}
+  const n=(S.rec[ED.k]||{}).n||'',def=ED.sch?'n':'l';
+  if(k===def&&!n)delete S.rec[ED.k];else S.rec[ED.k]={k,n};
+  store();closeSh();render();
+}
+function openDay(d){
+  const x=day(Y,M,d),r=S.rec[x.k];ED={k:x.k,sch:x.sch};
+  $('shT').textContent=`${DN[x.w]} ${d} de ${MES[M].toLowerCase()}`;
+  $('shS').textContent=x.sch?`Horario normal ${S.cfg.t1}–${S.cfg.t2} · ${hm(planMin())} horas`:'Día libre en tu horario. Usa "Otras horas" si trabajaste.';
+  $('shA').value=r&&r.a||S.cfg.t1;$('shB').value=r&&r.b||S.cfg.t2;$('shN').value=r&&r.n||'';
+  [...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(x.kind||'l')));
+  $('shH').style.display=x.kind==='h'?'block':'none';$('sh').classList.add('on');
+}
+const closeSh=()=>$('sh').classList.remove('on');
+$('shK').onclick=e=>{const b=e.target.closest('button');if(b)mark(b.dataset.k)};
+$('shOk').onclick=()=>{const a=$('shA').value,b=$('shB').value;
+  if(spanMin(a,b,0)<=0){$('shS').textContent='La salida tiene que ser después de la entrada.';return}
+  S.rec[ED.k]={k:'h',a,b,n:$('shN').value.trim().slice(0,80)};store();closeSh();render()};
+$('shX').onclick=closeSh;$('sh').onclick=e=>{if(e.target===$('sh'))closeSh()};
+$('cal').onclick=e=>{const b=e.target.closest('.d');if(b)openDay(+b.dataset.d)};
+// detalle de un mes desde la vista Año
+let MD=0;
+function openMonth(m){MD=m;const r=month(Y,m);
+  $('mdT').textContent=`${MES[m]} ${Y}`;$('mdN').textContent=`${hm(r.min)} h`;
+  $('mdS').textContent=`${plural(r.w,'día trabajado','días trabajados')} · ${hm(r.mp)} hasta hoy`;
+  $('mdQ').innerHTML=qCards(r,false);
+  const odd=[];r.q.forEach(z=>z.days.forEach(x=>{if(x.kind==='h'||x.kind==='f'||(x.kind==='l'&&x.sch))odd.push(x)}));
+  $('mdB').innerHTML=[['Horas 1ra quincena',hm(r.q[0].min)],['Horas 2da quincena',hm(r.q[1].min)],['Días trabajados',r.w],['Faltas',r.f],['Feriados / libres',r.l]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')
+    +odd.map(x=>`<tr><td>${DN[x.w]} ${x.d} · ${KN[x.kind]}${x.note?` <small style="color:var(--mut)">${esc(x.note)}</small>`:''}</td><td>${x.kind==='h'?`${x.time} = ${hm(x.min)}`:'–'}</td></tr>`).join('');
+  $('md').classList.add('on')}
+$('yr').onclick=e=>{const b=e.target.closest('.mt');if(b)openMonth(+b.dataset.m)};
+$('mdX').onclick=()=>$('md').classList.remove('on');$('md').onclick=e=>{if(e.target===$('md'))$('md').classList.remove('on')};
+$('mdGo').onclick=()=>{$('md').classList.remove('on');M=MD;setView('vMes')};
+// navegación
+function setView(v){VIEW=v;document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));render()}
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+function step(dir){if(VIEW==='vAno')Y+=dir;else{M+=dir;if(M>11){M=0;Y++}if(M<0){M=11;Y--}}render()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+// perfil y ajustes
+const menu=$('menu');
+$('pf').onclick=e=>{e.stopPropagation();menu.classList.toggle('on')};
+document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.classList.remove('on')});
+function openAj(toRes){menu.classList.remove('on');renderAj();$('pAj').classList.add('on');const b=$('pAj').querySelector('.pbody');b.scrollTop=toRes?$('hRes').offsetTop-16:0}
+$('mAj').onclick=()=>openAj(false);$('mRes').onclick=()=>openAj(true);
+$('pAjX').onclick=()=>{$('pAj').classList.remove('on');render()};
+$('cNm').onchange=e=>{S.cfg.nm=e.target.value.trim().slice(0,60);store();render()};
+$('cT1').onchange=e=>{if(e.target.value){S.cfg.t1=e.target.value;store();renderAj();render()}};
+$('cT2').onchange=e=>{if(e.target.value){S.cfg.t2=e.target.value;store();renderAj();render()}};
+$('cBr').onchange=e=>{S.cfg.br=Math.max(0,Math.min(240,Math.round(+e.target.value||0)));store();renderAj();render()};
+$('cDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cfg.d[+b.dataset.i]^=1;store();renderAj();render()};
+const A=window.Android;
+$('bExp').onclick=async()=>{const txt=JSON.stringify(S);
+  if(A&&A.saveText){$('bMsg').textContent=A.saveText(txt,`respaldo-horas-${TODAY}.json`)?'Respaldo guardado en Descargas':'No se pudo guardar';return}
+  try{await navigator.clipboard.writeText(txt);$('bMsg').textContent='Respaldo copiado. Guárdalo en una nota o mándatelo por WhatsApp.';return}catch(e){}
+  $('ovT').value=txt;$('ov').classList.add('on')};
+$('ovX').onclick=()=>$('ov').classList.remove('on');
+$('bImp').onclick=()=>{try{const s=JSON.parse($('bTxt').value);if(!s||!s.cfg||!s.rec||!Array.isArray(s.cfg.d))throw 0;
+  S={cfg:{nm:String(s.cfg.nm||'').slice(0,60),t1:String(s.cfg.t1),t2:String(s.cfg.t2),br:+s.cfg.br||0,d:s.cfg.d.slice(0,7).map(v=>v?1:0)},rec:{}};
+  for(const[k,v]of Object.entries(s.rec))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&'nhfl'.includes(v.k))S.rec[k]={k:v.k,a:v.a,b:v.b,n:String(v.n||'').slice(0,80)};
+  store();renderAj();render();$('bTxt').value='';$('bMsg').textContent='Respaldo restaurado'}catch(e){$('bMsg').textContent='Ese texto no es un respaldo válido'}};
+
+// actualizaciones (GitHub Releases)
+const REPO='marcos050122/ControlHoras';
+const VERSION=(A&&A.version)?A.version():'1.1.0';
+const CHANGELOG=[
+  ['1.1.0','2026-12-02',['Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista','Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos','Vista del año con los 12 meses en cuadros; toca uno para ver su detalle','Botón de información (i) que explica cada dato','Ajustes y respaldo en el menú de perfil','Actualizaciones desde GitHub con un toque']],
+  ['1.0.0','2026-12-01',['Primera versión: calendario por quincena, faltas, feriados y otras horas']]
+];
+const vcmp=(a,b)=>{a=String(a).replace(/^v/,'').split('.').map(Number);b=String(b).replace(/^v/,'').split('.').map(Number);for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
+let LATEST=null;
+const relHtml=(v,date,items)=>`<div class="rel"><h4><span>Versión ${esc(v)}</span><small>${esc(date)}</small></h4><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+function showLog(rels){
+  $('upLog').innerHTML=rels?rels.map(r=>relHtml(r.tag_name.replace(/^v/,''),(r.published_at||'').slice(0,10),
+    String(r.body||'').split(/\r?\n/).map(l=>l.replace(/^\s*[-*]\s*/,'').trim()).filter(l=>l&&!l.startsWith('#')))).join('')
+    :CHANGELOG.map(([v,d,it])=>relHtml(v,d,it)).join('');
+}
+function paintUp(){
+  $('upCur').textContent=VERSION;
+  const nw=LATEST&&vcmp(LATEST.tag_name,VERSION)>0;
+  $('upSt').className='upst'+(nw?' new':'');
+  $('upSt').textContent=LATEST?(nw?`Nueva versión ${LATEST.tag_name.replace(/^v/,'')}`:'Estás al día'):'';
+  $('upBtn').textContent=nw?`Descargar e instalar ${LATEST.tag_name.replace(/^v/,'')}`:'Buscar actualización';
+  $('upDot').classList.toggle('on',!!nw);$('pf').classList.toggle('up',!!nw);
+}
+async function checkUp(quiet){
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=15`,{cache:'no-store'});
+    if(!r.ok)throw 0;const rels=(await r.json()).filter(x=>!x.draft&&!x.prerelease);
+    LATEST=rels[0]||null;if(rels.length)showLog(rels);paintUp();
+    if(!quiet)$('upMsg').textContent=LATEST&&vcmp(LATEST.tag_name,VERSION)>0?'Hay una versión nueva lista para instalar.':'Ya tienes la versión más reciente.';
+  }catch(e){if(!quiet)$('upMsg').textContent='No se pudo revisar. Verifica tu conexión a internet e intenta otra vez.'}
+}
+$('upBtn').onclick=()=>{
+  const nw=LATEST&&vcmp(LATEST.tag_name,VERSION)>0;
+  if(!nw){$('upMsg').textContent='Buscando…';checkUp(false);return}
+  const apk=(LATEST.assets||[]).find(a=>/\.apk$/i.test(a.name));
+  const url=apk?apk.browser_download_url:LATEST.html_url;
+  if(A&&A.openUrl)A.openUrl(url);else window.open(url,'_blank');
+  $('upMsg').textContent='Se está descargando. Cuando termine, ábrelo y toca "Actualizar". Tus datos se conservan.';
+};
+$('mUp').onclick=()=>{menu.classList.remove('on');paintUp();$('pUp').classList.add('on');$('upMsg').textContent='';checkUp(true)};
+$('pUpX').onclick=()=>$('pUp').classList.remove('on');
+showLog(null);paintUp();checkUp(true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSh();['md','info','ov','pAj','pUp'].forEach(i=>$(i).classList.remove('on'));menu.classList.remove('on')}
+  if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}});
+render();
+}
+</script>
+</body>
+</html>
