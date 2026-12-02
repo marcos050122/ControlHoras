@@ -1,37 +1,52 @@
 name: Publicar versión
-# Al subir una etiqueta como v1.2.0: compila el APK firmado y crea la versión en GitHub.
+# Al subir cambios a main: lee la versión de la primera sección "## x.y.z" de CHANGELOG.md.
+# Si esa versión todavía no existe en GitHub, compila el APK firmado y la publica.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: '${{ github.token }}'
     steps:
       - uses: actions/checkout@v4
+      - name: Leer versión
+        id: v
+        run: |
+          VER=$(grep -m1 -E '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4- | tr -d '[:space:]')
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La versión $VER ya está publicada; no hay nada que hacer."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@v4
+        if: steps.v.outputs.skip != '1'
         with: { distribution: temurin, java-version: '17' }
       - uses: android-actions/setup-android@v3
+        if: steps.v.outputs.skip != '1'
       - name: Preparar llave de firma
+        if: steps.v.outputs.skip != '1'
         env: { KEYSTORE_BASE64: '${{ secrets.KEYSTORE_BASE64 }}' }
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "Falta el secreto KEYSTORE_BASE64"; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - name: Compilar APK
+        if: steps.v.outputs.skip != '1'
         env:
           KEYSTORE_FILE: '${{ runner.temp }}/release.keystore'
           KEYSTORE_PASSWORD: '${{ secrets.KEYSTORE_PASSWORD }}'
         run: |
-          VER="${GITHUB_REF_NAME#v}"
+          VER="${{ steps.v.outputs.ver }}"
           chmod +x gradlew
           ./gradlew :app:assembleRelease -PvName="$VER" -PvCode="$((GITHUB_RUN_NUMBER + 10))"
           cp app/build/outputs/apk/release/app-release.apk "ControlHoras-$VER.apk"
-      - name: Notas de la versión
+      - name: Publicar versión
+        if: steps.v.outputs.skip != '1'
         run: |
-          VER="${GITHUB_REF_NAME#v}"
+          VER="${{ steps.v.outputs.ver }}"
           awk -v v="## $VER" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
-          cat notes.md
-      - name: Crear versión
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" "ControlHoras-${GITHUB_REF_NAME#v}.apk" --title "Versión ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release create "v$VER" "ControlHoras-$VER.apk" --target "$GITHUB_SHA" --title "Versión $VER" --notes-file notes.md

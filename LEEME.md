@@ -5,8 +5,8 @@ App para marcar los días y horas trabajadas por quincena. Todo se guarda en el 
 ## Publicar una versión nueva
 1. Cambia la app en `app/src/main/assets/index.html`.
 2. Agrega la versión a la lista `CHANGELOG` de ese archivo y la sección en `CHANGELOG.md`.
-3. Sube los cambios y una etiqueta con el número, por ejemplo `v1.2.0`.
-4. GitHub compila el APK firmado y crea la versión (pestañas Actions y Releases).
+3. Sube los cambios a `main`.
+4. GitHub lee la versión de `CHANGELOG.md`, compila el APK firmado y publica la versión (pestañas Actions y Releases).
 5. En el teléfono: menú de perfil > Actualizaciones > Descargar e instalar.
 
 ## Llave de firma
