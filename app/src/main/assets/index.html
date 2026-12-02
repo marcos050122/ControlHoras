@@ -128,6 +128,8 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 .info h4{margin:0 0 6px;font-size:18px}
 .info p{margin:0 0 6px;font-size:15px;color:var(--ink)}
 .info button{margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:#0f1d1a;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
@@ -227,6 +229,7 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 </div>
 
 <div class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="infoT"><div><h4 class="T" id="infoT"></h4><div id="infoP"></div><button class="btn" id="infoX" type="button">Entendido</button></div></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="info" id="ov"><div><h4 class="T" id="ovP">Copia este texto</h4><textarea class="in" id="ovT" readonly style="height:180px"></textarea><button class="btn" id="ovX" type="button">Cerrar</button></div></div>
 
 <script>
@@ -406,8 +409,9 @@ $('bImp').onclick=()=>{try{const s=JSON.parse($('bTxt').value);if(!s||!s.cfg||!s
 
 // actualizaciones (GitHub Releases)
 const REPO='marcos050122/ControlHoras';
-const VERSION=(A&&A.version)?A.version():'1.2.0';
+const VERSION=(A&&A.version)?A.version():'1.2.1';
 const CHANGELOG=[
+  ['1.2.1','2026-12-02',['El botón atrás del teléfono cierra lo que esté abierto y vuelve a la pantalla del mes','Antes de salir de la app te pide tocar atrás otra vez']],
   ['1.2.0','2026-12-02',['Al tocar un día eliges solo entre Día trabajado y Día libre','Día trabajado trae la entrada y salida de Ajustes y puedes cambiarlas para ese día','Días del calendario cuadrados y con un diseño más limpio','El descanso sin pagar se descuenta de todos los días trabajados']],
   ['1.1.0','2026-12-02',['Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista','Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos','Vista del año con los 12 meses en cuadros; toca uno para ver su detalle','Botón de información (i) que explica cada dato','Ajustes y respaldo en el menú de perfil','Actualizaciones desde GitHub con un toque']],
   ['1.0.0','2026-12-01',['Primera versión: calendario por quincena, faltas, feriados y otras horas']]
@@ -446,6 +450,17 @@ $('upBtn').onclick=()=>{
 $('mUp').onclick=()=>{menu.classList.remove('on');paintUp();$('pUp').classList.add('on');$('upMsg').textContent='';checkUp(true)};
 $('pUpX').onclick=()=>$('pUp').classList.remove('on');
 showLog(null);paintUp();checkUp(true);
+
+// botón atrás del teléfono: cierra lo abierto, vuelve a Mes y avisa antes de salir
+let backAt=0,toastT=0;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2000)}
+window.onAndroidBack=()=>{
+  for(const id of ['info','ov','sh','md','pUp','pAj'])if($(id).classList.contains('on')){$(id).classList.remove('on');if(id==='pAj')render();return true}
+  if(menu.classList.contains('on')){menu.classList.remove('on');return true}
+  if(VIEW!=='vMes'){setView('vMes');return true}
+  const t=Date.now();if(t-backAt<2000){$('toast').classList.remove('on');return false}
+  backAt=t;toast('Toca atrás otra vez para salir');return true;
+};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSh();['md','info','ov','pAj','pUp'].forEach(i=>$(i).classList.remove('on'));menu.classList.remove('on')}
   if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}});
 render();

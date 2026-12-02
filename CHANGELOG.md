@@ -1,5 +1,9 @@
 # Novedades
 
+## 1.2.1
+- El botón atrás del teléfono cierra lo que esté abierto y vuelve a la pantalla del mes
+- Antes de salir de la app te pide tocar atrás otra vez
+
 ## 1.2.0
 - Al tocar un día eliges solo entre Día trabajado y Día libre
 - Día trabajado trae la entrada y salida de Ajustes y puedes cambiarlas para ese día

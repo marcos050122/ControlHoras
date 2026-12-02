@@ -34,6 +34,14 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    /** Botón atrás: la app decide (cerrar ventanas, volver a Mes, avisar antes de salir). */
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.onAndroidBack ? onAndroidBack() : false", result -> {
+            if (!"true".equals(result)) finish();
+        });
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
