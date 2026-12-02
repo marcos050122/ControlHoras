@@ -12,3 +12,4 @@ captures/
 *.jks
 keystore.properties
 keystore-base64.txt
+keystore-password.txt
