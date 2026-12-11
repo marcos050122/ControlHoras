@@ -1,5 +1,12 @@
 # Novedades
 
+## 1.3.0
+- Lo principal ahora es el acumulado: las horas que llevas trabajadas hasta hoy
+- Debajo, lo previsto al cerrar el mes y una barra de avance
+- Las quincenas muestran lo acumulado de lo previsto
+- Nueva pestaña Registro: cada día con sus horas y el total acumulado
+- Los días que todavía no llegan se ven más claros en el calendario
+
 ## 1.2.1
 - El botón atrás del teléfono cierra lo que esté abierto y vuelve a la pantalla del mes
 - Antes de salir de la app te pide tocar atrás otra vez

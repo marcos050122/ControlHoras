@@ -29,10 +29,12 @@ header{flex:none;background:var(--g);color:#fff;padding:calc(10px + env(safe-are
 .tt p{margin:1px 0 0;font-size:13px;color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf{background:var(--lime);color:var(--g);font-weight:800;font-size:17px}
 .pf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.hero{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.hl{text-align:center;font-size:12px;font-weight:600;color:var(--lime);margin-top:6px}
+.hero{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:0}
 .hero b{font-size:clamp(38px,11vw,52px);line-height:1;font-weight:800;color:var(--c);white-space:nowrap}
 .hero span{color:var(--lime);font-size:16px}
 .hs{text-align:center;color:var(--lime);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{height:6px;border-radius:3px;background:#ffffff26;margin:8px auto 0;max-width:300px;overflow:hidden}.hp span{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .3s}
 .i{width:28px;height:28px;flex:none;border-radius:14px;border:0;background:transparent;padding:0;display:inline-grid;place-items:center;color:var(--mut)}
 .i::before{content:"i";width:18px;height:18px;border-radius:9px;border:1.5px solid currentColor;font:700 11px/15px Inter,sans-serif;text-align:center;display:block}
 header .i{color:var(--lime)}
@@ -44,6 +46,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .q h3{margin:0;font-size:12px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
 .q h3 .i{margin:-4px -4px -4px 0}
 .q .big{font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}
+.q .big small{font-size:13px;color:var(--mut);font-weight:600;margin-left:4px}
+.q .pr{height:4px;border-radius:2px;background:var(--off);margin-top:5px;overflow:hidden}.q .pr span{display:block;height:100%;background:var(--g)}.q.b .pr span{background:var(--c)}
 .q .r{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q .r em{font-style:normal;color:var(--c);font-weight:600}
 .calh{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:8px}
@@ -58,6 +62,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .d small{font-size:10px;font-weight:600;opacity:.9;margin-top:1px}
 .d small{font-size:10px;font-weight:600}
 .d.w{background:var(--g);color:#fff;font-weight:700;box-shadow:0 1px 2px #00463c33}.d.w.q2{background:var(--c);box-shadow:0 1px 2px #ff6f5944}
+.d.w.fu{background:color-mix(in srgb,var(--g) 15%,var(--card));color:var(--g);box-shadow:none}.d.w.q2.fu{background:color-mix(in srgb,var(--c) 20%,var(--card));color:#c2412c}
+:root[data-theme=dark] .d.w.fu{color:#9fd8c9}:root[data-theme=dark] .d.w.q2.fu{color:#ffb3a6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .d.w.fu{color:#9fd8c9}:root:not([data-theme=light]) .d.w.q2.fu{color:#ffb3a6}}
 .d.l{background:repeating-linear-gradient(135deg,var(--off) 0 6px,var(--card) 6px 12px);color:var(--mut)}
 .d.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .d.e{visibility:hidden}
@@ -65,14 +72,28 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .yr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 .mt{border:0;border-radius:12px;background:var(--card);text-align:left;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;border-top:5px solid var(--g);min-height:0;overflow:hidden}
 .mt.now{box-shadow:inset 0 0 0 2px var(--c)}
+.mt.fut{opacity:.6}
+.mt .v small{font-size:11px;color:var(--mut);font-weight:600;margin-left:3px}
 .mt .n{font-size:14px;font-weight:700}
 .mt .v{font-size:clamp(18px,5.6vw,26px);font-weight:800;line-height:1.1;white-space:nowrap}
 .mt .s{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt .s em{font-style:normal;color:var(--c);font-weight:600}
 .mt .bar{height:5px;border-radius:3px;background:var(--off);display:flex;overflow:hidden;margin-top:4px}
 .mt .bar span{display:block;height:100%}
+.reg{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 8px}
+.rg{width:100%;border-collapse:collapse;font-size:15px}
+.rg td{padding:10px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rg td:nth-child(3),.rg td:nth-child(4){text-align:right}
+.rg td:nth-child(4){font-weight:800;font-family:"Inter Tight",Inter,sans-serif}
+.rg td small{color:var(--mut);font-size:12px}
+.rg tbody tr{cursor:pointer}.rg tr.td td{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.rg tr.lb td{color:var(--mut)}
+.rg tr.qh td{position:sticky;top:0;background:var(--bg);font-size:12px;font-weight:700;color:var(--mut);padding:12px 4px 6px;cursor:default;border-bottom:2px solid var(--g)}
+.rg tr.qh.b td{border-bottom-color:var(--c)}
+.rg th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:4px}.rg th:nth-child(n+3){text-align:right}
+.rnote{font-size:13px;color:var(--mut);text-align:center;padding:12px 0}
 .yh{flex:none;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--mut)}
-nav.tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{height:58px;border:0;background:none;font-weight:600;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=true]{color:var(--c)}
@@ -142,8 +163,10 @@ textarea.in{height:100px;padding:10px;font-size:13px}
     <button class="ib" id="next" type="button" aria-label="Siguiente">›</button>
     <button class="ib pf" id="pf" type="button" aria-label="Perfil y opciones" aria-haspopup="menu"></button>
   </div>
+  <div class="hl" id="hL">Acumulado hasta hoy</div>
   <div class="hero"><b class="T" id="hN">0:00</b><span>horas</span><button class="i" type="button" data-i="total" aria-label="Qué es esto"></button></div>
   <div class="hs" id="hD"></div>
+  <div class="hp"><span id="hP" style="width:0"></span></div>
 </header>
 
 <main>
@@ -151,8 +174,12 @@ textarea.in{height:100px;padding:10px;font-size:13px}
     <div class="qs" id="qs"></div>
     <div class="calw" id="calw">
       <div class="cal" id="cal"></div>
-      <div class="legend b"><span><i style="background:var(--g)"></i>1ra quincena</span><span><i style="background:var(--c)"></i>2da quincena</span><span><i style="background:repeating-linear-gradient(135deg,var(--off) 0 3px,var(--card) 3px 6px)"></i>Libre</span><button class="i" type="button" data-i="cal" aria-label="Qué es esto"></button></div>
+      <div class="legend b"><span><i style="background:var(--g)"></i>1ra</span><span><i style="background:var(--c)"></i>2da</span><span><i style="background:color-mix(in srgb,var(--g) 15%,var(--card))"></i>Previsto</span><span><i style="background:repeating-linear-gradient(135deg,var(--off) 0 3px,var(--card) 3px 6px)"></i>Libre</span><button class="i" type="button" data-i="cal" aria-label="Qué es esto"></button></div>
     </div>
+  </section>
+  <section class="view" id="vReg">
+    <div class="yh"><span id="rgS">Del día más reciente al más antiguo</span><button class="i" type="button" data-i="reg" aria-label="Qué es esto"></button></div>
+    <div class="reg" id="reg"></div>
   </section>
   <section class="view" id="vAno">
     <div class="yh"><span>Toca un mes para ver el detalle</span><button class="i" type="button" data-i="year" aria-label="Qué es esto"></button></div>
@@ -162,6 +189,7 @@ textarea.in{height:100px;padding:10px;font-size:13px}
 
 <nav class="tabs" aria-label="Secciones">
   <button type="button" data-v="vMes" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mes</button>
+  <button type="button" data-v="vReg" aria-current="false"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Registro</button>
   <button type="button" data-v="vAno" aria-current="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Año</button>
 </nav>
 
@@ -239,12 +267,13 @@ const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const DS=['L','M','Mi','J','V','S','D'];
 const KN={n:'Día trabajado',h:'Día trabajado',l:'Día libre'};
 const INFO={
-  total:['Total de horas','Suma de las horas de todos los días trabajados del mes, incluidos los que todavía no llegan, con tu horario de Ajustes.','Los días libres no suman horas. "Hasta hoy" cuenta solo los días que ya pasaron, incluido hoy.'],
-  totalY:['Total del año','Suma de las horas de los 12 meses. "Hasta hoy" cuenta solo los días que ya pasaron.'],
-  q1:['1ra quincena','Del día 1 al 15 del mes: horas trabajadas, días trabajados y días de trabajo que marcaste como libres.'],
-  q2:['2da quincena','Del día 16 al último día del mes: horas trabajadas, días trabajados y días de trabajo que marcaste como libres.'],
-  cal:['Calendario','Toca un día para marcarlo como trabajado o libre. Verde es la 1ra quincena y coral la 2da.','Un día rayado es un día de trabajo que marcaste libre. Si un día tiene un horario distinto al de Ajustes, sus horas aparecen debajo del número. El aro marca hoy.'],
-  year:['Vista del año','Cada cuadro es un mes con su total de horas y sus días trabajados. La barra muestra cuánto fue de la 1ra (verde) y de la 2da quincena (coral).','Toca un mes para ver su detalle.'],
+  total:['Acumulado hasta hoy','Las horas que llevas trabajadas este mes, sumadas día a día hasta hoy (incluido hoy).','Debajo ves cuántas tendrás al cerrar el mes si trabajas los días que faltan con tu horario. En meses pasados se muestra el total del mes, y en meses que no han llegado, lo previsto.'],
+  totalY:['Acumulado del año','Las horas trabajadas en el año hasta hoy. Debajo ves el total previsto si trabajas los días que faltan con tu horario.'],
+  q1:['1ra quincena','Del día 1 al 15. El número grande es lo acumulado hasta hoy; "de" es lo previsto para toda la quincena. La barra muestra el avance.'],
+  q2:['2da quincena','Del día 16 al último día del mes. El número grande es lo acumulado hasta hoy; "de" es lo previsto para toda la quincena. La barra muestra el avance.'],
+  cal:['Calendario','Toca un día para marcarlo como trabajado o libre. Verde es la 1ra quincena y coral la 2da.','Los días que todavía no llegan se ven más claros: son previstos y aún no suman al acumulado. Un día rayado es un día de trabajo que marcaste libre. Si un día tiene un horario distinto, sus horas aparecen debajo del número. El aro marca hoy.'],
+  year:['Vista del año','Cada cuadro es un mes. Los meses pasados muestran su total, el mes actual lo acumulado hasta hoy, y los que no han llegado (más claros) lo previsto.','Toca un mes para ver su detalle.'],
+  reg:['Registro','Los días del mes hasta hoy, del más reciente al más antiguo, con sus horas.','"Acumulado" es el total del mes que llevabas al terminar ese día. Toca un día para corregirlo.'],
   est:['Cómo marcar un día','Día trabajado: cuenta las horas entre la entrada y la salida. Vienen puestas las de Ajustes; cámbialas si ese día fue distinto.','Día libre: no suma horas.'],
   nm:['Nombre','Tu nombre o el de tu empresa. Se muestra arriba en la pantalla principal y en el botón de perfil.'],
   t1:['Entrada','La hora a la que normalmente empiezas a trabajar. Se usa para calcular las horas de cada día normal.'],
@@ -280,14 +309,25 @@ function day(y,m,d){
   return{k,d,y,m,w:wd(y,m,d),kind,sch,min,a,b,custom,time:kind==='n'||kind==='h'?`${a}–${b}`:'',past:k<=TODAY};
 }
 function month(y,m){
-  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,l:0,days:[]}));
+  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,wp:0,l:0,days:[]}));
   for(let d=1;d<=n;d++){const x=day(y,m,d),z=q[d<=15?0:1];z.days.push(x);z.min+=x.min;if(x.past)z.mp+=x.min;
-    if(x.kind==='n'||x.kind==='h')z.w++;else if(x.kind==='l'&&x.sch)z.l++}
+    if(x.kind==='n'||x.kind==='h'){z.w++;if(x.past)z.wp++}else if(x.kind==='l'&&x.sch)z.l++}
   const t=k=>q[0][k]+q[1][k];
-  return{n,q,first:wd(y,m,1),min:t('min'),mp:t('mp'),w:t('w'),l:t('l')};
+  return{n,q,first:wd(y,m,1),min:t('min'),mp:t('mp'),w:t('w'),wp:t('wp'),l:t('l'),st:mState(y,m)};
+}
+// estado del periodo respecto a hoy: 'past', 'cur' o 'fut'
+const NY=now.getFullYear(),NM=now.getMonth();
+const mState=(y,m)=>y<NY||(y===NY&&m<NM)?'past':y===NY&&m===NM?'cur':'fut';
+const yState=y=>y<NY?'past':y===NY?'cur':'fut';
+const pct=(a,b)=>b?Math.min(100,a/b*100):0;
+function hero(st,acum,prev,wp,w,what){
+  $('hL').textContent=st==='cur'?'Acumulado hasta hoy':st==='past'?`Total del ${what}`:'Previsto';
+  $('hN').textContent=hm(st==='cur'?acum:prev);
+  $('hD').textContent=st==='cur'?`de ${hm(prev)} previstas · ${wp} de ${plural(w,'día','días')}`:st==='past'?plural(w,'día trabajado','días trabajados'):plural(w,'día de trabajo','días de trabajo');
+  $('hP').style.width=(st==='cur'?pct(acum,prev):st==='past'?100:0)+'%';
 }
 const qLine=z=>`${plural(z.w,'día trabajado','días trabajados')}`+(z.l?` · ${plural(z.l,'libre','libres')}`:'');
-const qCards=(r,info)=>r.q.map((z,i)=>`<div class="q ${i?'b':''}"><h3><span>${i?'2da · 16–'+r.n:'1ra · 1–15'}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="Qué es esto"></button>`:''}</h3><div class="big T">${hm(z.min)}</div><div class="r">${qLine(z)}</div></div>`).join('');
+const qCards=(r,info)=>r.q.map((z,i)=>`<div class="q ${i?'b':''}"><h3><span>${i?'2da · 16–'+r.n:'1ra · 1–15'}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="Qué es esto"></button>`:''}</h3><div class="big T">${r.st==='cur'?`${hm(z.mp)}<small>de ${hm(z.min)}</small>`:hm(z.min)}</div><div class="r">${r.st==='cur'?`${z.wp} de ${plural(z.w,'día','días')}`+(z.l?` · ${plural(z.l,'libre','libres')}`:''):qLine(z)}</div><div class="pr"><span style="width:${r.st==='cur'?pct(z.mp,z.min):r.st==='past'?100:0}%"></span></div></div>`).join('');
 function render(){
   const yearV=VIEW==='vAno';
   $('pf').innerHTML=S.cfg.nm?esc(S.cfg.nm.trim()[0].toUpperCase()):'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -295,29 +335,44 @@ function render(){
   $('hS').textContent=S.cfg.nm||`Horario ${S.cfg.t1}–${S.cfg.t2}`;
   document.querySelector('.hero .i').dataset.i=yearV?'totalY':'total';
   if(yearV){
-    let tot=0,tp=0,w=0;const ms=MES.map((_,i)=>{const r=month(Y,i);tot+=r.min;tp+=r.mp;w+=r.w;return r});
+    let tot=0,tp=0,w=0,wp=0;const ms=MES.map((_,i)=>{const r=month(Y,i);tot+=r.min;tp+=r.mp;w+=r.w;wp+=r.wp;return r});
     const max=Math.max(1,...ms.map(r=>r.min));
-    $('hT').textContent=`Año ${Y}`;$('hN').textContent=hm(tot);
-    $('hD').textContent=`${plural(w,'día trabajado','días trabajados')} · ${hm(tp)} hasta hoy`;
-    $('yr').innerHTML=ms.map((r,i)=>`<button type="button" class="mt ${Y===now.getFullYear()&&i===now.getMonth()?'now':''}" data-m="${i}" aria-label="${MES[i]}: ${hm(r.min)} horas">
-      <span class="n">${MES[i].slice(0,3)}</span><span class="v T">${hm(r.min)}</span>
-      <span class="s">${plural(r.w,'día','días')}</span>
+    $('hT').textContent=`Año ${Y}`;hero(yState(Y),tp,tot,wp,w,'año');
+    $('yr').innerHTML=ms.map((r,i)=>`<button type="button" class="mt ${r.st==='cur'?'now':r.st==='fut'?'fut':''}" data-m="${i}" aria-label="${MES[i]}: ${hm(r.st==='cur'?r.mp:r.min)} horas">
+      <span class="n">${MES[i].slice(0,3)}</span><span class="v T">${hm(r.st==='cur'?r.mp:r.min)}</span>
+      <span class="s">${r.st==='cur'?`de ${hm(r.min)}`:r.st==='fut'?'previsto':plural(r.w,'día','días')}</span>
       <span class="bar"><span style="width:${r.q[0].min/max*100}%;background:var(--g)"></span><span style="width:${r.q[1].min/max*100}%;background:var(--c)"></span></span></button>`).join('');
     return;
   }
   const r=month(Y,M);
-  $('hT').textContent=`${MES[M]} ${Y}`;$('hN').textContent=hm(r.min);
-  $('hD').textContent=`${plural(r.w,'día trabajado','días trabajados')} · ${hm(r.mp)} hasta hoy`;
+  $('hT').textContent=`${MES[M]} ${Y}`;hero(r.st,r.mp,r.min,r.wp,r.w,'mes');
+  if(VIEW==='vReg'){renderReg(r);return}
   $('qs').innerHTML=qCards(r,true);
   ROWS=Math.ceil((r.first+r.n)/7);
   let c=DS.map(s=>`<div class="h">${s}</div>`).join('')+'<div class="d e"></div>'.repeat(r.first);
   r.q.forEach((z,qi)=>z.days.forEach(x=>{
     const wk=x.kind==='n'||x.kind==='h';
-    const cls=(wk?'w':x.kind==='l'&&x.sch?'l':'')+(qi?' q2':'')+(x.w>4?' we':'')+(x.k===TODAY?' t':'');
+    const cls=(wk?'w':x.kind==='l'&&x.sch?'l':'')+(qi?' q2':'')+(x.w>4?' we':'')+(x.k===TODAY?' t':'')+(x.past?'':' fu');
     const sub=wk&&x.custom?hm(x.min):x.kind==='l'&&x.sch?'libre':'';
     c+=`<button type="button" class="d ${cls}" data-d="${x.d}" aria-label="${x.d}, ${wk?'trabajado '+hm(x.min):'libre'}">${x.d}${sub?`<small>${sub}</small>`:''}</button>`}));
   $('cal').innerHTML=c;fitCal();
 }
+// registro día a día con el total acumulado
+function renderReg(r){
+  let acc=0;const rows=[];
+  r.q.forEach((z,qi)=>z.days.forEach(x=>{if(!x.past)return;const wk=x.kind==='n'||x.kind==='h';if(!wk&&!(x.kind==='l'&&x.sch))return;acc+=x.min;rows.push({x,qi,wk,acc})}));
+  const left=r.min-r.mp;
+  if(!rows.length){$('reg').innerHTML=`<p class="rnote">${r.st==='fut'?'Este mes todavía no empieza.':'Todavía no hay días registrados este mes.'}</p>`+(left?`<p class="rnote">Previsto: ${hm(r.min)} horas.</p>`:'');return}
+  let h='<table class="rg"><thead><tr><th>Día</th><th>Horario</th><th>Horas</th><th>Acumulado</th></tr></thead><tbody>',cq=-1;
+  rows.reverse().forEach(({x,qi,wk,acc})=>{
+    if(qi!==cq){cq=qi;const z=r.q[qi];h+=`<tr class="qh ${qi?'b':''}"><td colspan="2">${qi?'2da quincena · 16–'+r.n:'1ra quincena · 1–15'}</td><td colspan="2" style="text-align:right">${hm(z.mp)} h</td></tr>`}
+    h+=`<tr data-d="${x.d}" class="${x.k===TODAY?'td':''} ${wk?'':'lb'}"><td>${DS3[x.w]} <b>${x.d}</b>${x.k===TODAY?' <small>hoy</small>':''}</td><td>${wk?x.time:'Libre'}</td><td>${wk?hm(x.min):'–'}</td><td>${hm(acc)}</td></tr>`});
+  h+='</tbody></table>';
+  if(left>0)h+=`<p class="rnote">Faltan ${hm(left)} horas previstas para cerrar el mes en ${hm(r.min)}.</p>`;
+  $('reg').innerHTML=h;
+}
+const DS3=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+$('reg').onclick=e=>{const t=e.target.closest('tr[data-d]');if(t)openDay(+t.dataset.d)};
 // días cuadrados: el tamaño se calcula con el espacio disponible
 let ROWS=6;
 function fitCal(){
@@ -409,8 +464,9 @@ $('bImp').onclick=()=>{try{const s=JSON.parse($('bTxt').value);if(!s||!s.cfg||!s
 
 // actualizaciones (GitHub Releases)
 const REPO='marcos050122/ControlHoras';
-const VERSION=(A&&A.version)?A.version():'1.2.1';
+const VERSION=(A&&A.version)?A.version():'1.3.0';
 const CHANGELOG=[
+  ['1.3.0','2026-12-11',['Lo principal ahora es el acumulado: las horas que llevas trabajadas hasta hoy','Debajo, lo previsto al cerrar el mes y una barra de avance','Las quincenas muestran lo acumulado de lo previsto','Nueva pestaña Registro: cada día con sus horas y el total acumulado','Los días que todavía no llegan se ven más claros en el calendario']],
   ['1.2.1','2026-12-02',['El botón atrás del teléfono cierra lo que esté abierto y vuelve a la pantalla del mes','Antes de salir de la app te pide tocar atrás otra vez']],
   ['1.2.0','2026-12-02',['Al tocar un día eliges solo entre Día trabajado y Día libre','Día trabajado trae la entrada y salida de Ajustes y puedes cambiarlas para ese día','Días del calendario cuadrados y con un diseño más limpio','El descanso sin pagar se descuenta de todos los días trabajados']],
   ['1.1.0','2026-12-02',['Pantalla del mes sin desplazamiento: los botones para cambiar de mes siempre están a la vista','Horas en formato horas:minutos (ej. 70:30) con la suma exacta de minutos','Vista del año con los 12 meses en cuadros; toca uno para ver su detalle','Botón de información (i) que explica cada dato','Ajustes y respaldo en el menú de perfil','Actualizaciones desde GitHub con un toque']],
