@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0
+- The app is now in Spanish and English and follows the phone's language; you can change it in Settings
+- Settings, Backup, Updates and About are now separate screens in the profile menu
+- Welcome screen to set up your schedule the first time
+- Easier backups: save to the phone, send to another app, restore from a file, or delete all data
+- Optional hourly pay with estimated earnings per pay period
+- Share the month report from the Log tab
+- "Back to today" button, and swipe the calendar to change months
+- The week can start on Monday or Sunday
+- Dark mode, and fonts are now built in so the app works fully offline
+- Targets Android 16 and draws edge to edge, with support for the predictive back gesture
+- Separate Google Play build with no internet permission
+
 ## 1.3.0
 - The main number is now your running total: hours worked so far this month, up to today
 - Below it, the projected total for the month and a progress bar

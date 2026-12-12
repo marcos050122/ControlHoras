@@ -1,8 +1,8 @@
 plugins { id 'com.android.application' }
 
 // Version comes from the release workflow (-PvName/-PvCode). Local builds use these defaults.
-def vName = project.findProperty('vName') ?: '1.1.0'
-def vCode = (project.findProperty('vCode') ?: '2') as Integer
+def vName = project.findProperty('vName') ?: '1.4.0'
+def vCode = (project.findProperty('vCode') ?: '20') as Integer
 
 // Signing key: never stored in the repository.
 // On GitHub it comes from secrets; locally from keystore.properties (ignored by git).
@@ -14,14 +14,25 @@ def ksPass = System.getenv('KEYSTORE_PASSWORD') ?: ks.getProperty('storePassword
 
 android {
     namespace 'com.ym.horas'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'com.ym.horas'
         minSdk 29
-        targetSdk 34
+        targetSdk 36
         versionCode vCode
         versionName vName
     }
+    buildFeatures { buildConfig true }
+
+    // Two builds from the same code:
+    //  github: APK published on GitHub Releases, can check for and download updates.
+    //  play:   bundle for Google Play. No network permission and no self-update (Play policy).
+    flavorDimensions 'dist'
+    productFlavors {
+        github { dimension 'dist' }
+        play { dimension 'dist' }
+    }
+
     signingConfigs {
         release {
             if (ksPath) {

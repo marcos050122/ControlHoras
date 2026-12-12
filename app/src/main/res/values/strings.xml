@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Control de Horas</string>
+    <string name="share_report">Share report</string>
+    <string name="share_backup">Share backup</string>
+</resources>

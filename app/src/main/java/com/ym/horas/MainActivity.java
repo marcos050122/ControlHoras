@@ -4,79 +4,211 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.util.Base64;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Hosts the app (assets/index.html) in a full-screen WebView and gives the page a small
+ * bridge (window.Android) for files, sharing, links, version info and the back button.
+ */
 public class MainActivity extends Activity {
+    private static final int PICK_FILE = 7;
+    private static final String REPO_URL = "https://github.com/marcos050122/ControlHoras";
+
     private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private int insetTop, insetBottom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        boolean night = isNight();
+
         web = new WebView(this);
+        web.setBackgroundColor(night ? 0xFF0B1F1B : Color.WHITE);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);   // keeps the user's records on the phone
-        s.setAllowFileAccess(true);
-        web.setWebViewClient(new WebViewClient());
+        s.setDomStorageEnabled(true);          // the user's records live in local storage
+        s.setAllowFileAccess(true);            // needed to load file:///android_asset
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);                    // layout is sized for the screen; keep it stable
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                openExternal(u.toString());
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pushInsets();
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, null), PICK_FILE);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
+
+        // Edge-to-edge: draw under the system bars and tell the page how much room they take.
+        web.setOnApplyWindowInsetsListener((v, ins) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                insetTop = b.top;
+                insetBottom = b.bottom;
+                v.setPadding(b.left, 0, b.right, 0);
+            } else {
+                insetTop = ins.getSystemWindowInsetTop();
+                insetBottom = ins.getSystemWindowInsetBottom();
+                v.setPadding(ins.getSystemWindowInsetLeft(), 0, ins.getSystemWindowInsetRight(), 0);
+            }
+            pushInsets();
+            return ins;
+        });
+
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        setupSystemBars(night);
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else web.loadUrl("file:///android_asset/index.html");
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
     }
 
-    /** Back button: the page decides (close dialogs, return to the month view, confirm before exit). */
-    @Override
-    public void onBackPressed() {
+    private boolean isNight() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Transparent bars; white status-bar icons over the green header, nav icons that match the theme. */
+    @SuppressWarnings("deprecation")
+    private void setupSystemBars(boolean night) {
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.setSystemBarsAppearance(night ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            if (!night) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(flags);
+        }
+    }
+
+    private void pushInsets() {
+        if (web == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript("window.setInsets&&setInsets(" + Math.round(insetTop / d) + ","
+                + Math.round(insetBottom / d) + ")", null);
+    }
+
+    /** Back: the page closes whatever is open, returns to the month view, and confirms before exit. */
+    private void handleBack() {
         web.evaluateJavascript("window.onAndroidBack ? onAndroidBack() : false", result -> {
             if (!"true".equals(result)) finish();
         });
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        android.webkit.CookieManager.getInstance().flush();
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack();   // Android 12 and older
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_FILE && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) result = new Uri[]{data.getData()};
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
+    }
+
+    private void openExternal(String url) {
+        if (url == null || !url.startsWith(REPO_URL)) return;   // only this project's pages
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Uri writeDownload(String name, String mime, byte[] data) throws Exception {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, clean(name));
+        v.put(MediaStore.Downloads.MIME_TYPE, mime);
+        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        ContentResolver r = getContentResolver();
+        Uri uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) throw new IllegalStateException("insert failed");
+        try (OutputStream out = r.openOutputStream(uri)) {
+            if (out == null) throw new IllegalStateException("no stream");
+            out.write(data);
+        }
+        return uri;
+    }
+
+    private static String clean(String name) {
+        return name == null ? "control-horas.json" : name.replaceAll("[^A-Za-z0-9._ -]", "_");
     }
 
     /** Functions the page calls through window.Android.* */
     class Bridge {
-        @JavascriptInterface
-        public boolean saveImage(String base64Png, String name) {
-            try {
-                byte[] data = Base64.decode(base64Png, Base64.DEFAULT);
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.Images.Media.DISPLAY_NAME, clean(name));
-                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-                v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Control de horas");
-                return write(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v, data);
-            } catch (Exception e) {
-                return false;
-            }
-        }
-
-        @JavascriptInterface
-        public boolean saveText(String text, String name) {
-            try {
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.Downloads.DISPLAY_NAME, clean(name));
-                v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
-                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                return write(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v, text.getBytes(StandardCharsets.UTF_8));
-            } catch (Exception e) {
-                return false;
-            }
-        }
-
         @JavascriptInterface
         public String version() {
             try {
@@ -86,11 +218,37 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Opens the new APK download in the phone's browser (GitHub links only). */
+        /** "github" (can self-update from GitHub Releases) or "play" (updates only through Google Play). */
         @JavascriptInterface
-        public void openUrl(String url) {
-            if (url == null || !url.startsWith("https://github.com/")) return;
-            runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
+        public String channel() {
+            return BuildConfig.FLAVOR;
+        }
+
+        @JavascriptInterface
+        public boolean saveText(String text, String name) {
+            try {
+                writeDownload(name, "application/json", text.getBytes(StandardCharsets.UTF_8));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Saves the backup to Downloads and opens the share sheet with that file. */
+        @JavascriptInterface
+        public void shareFile(String text, String name) {
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = writeDownload(name, "application/json", text.getBytes(StandardCharsets.UTF_8));
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_STREAM, uri);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, getString(R.string.share_backup)));
+                } catch (Exception e) {
+                    share(text);
+                }
+            });
         }
 
         @JavascriptInterface
@@ -99,23 +257,14 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("text/plain");
                 i.putExtra(Intent.EXTRA_TEXT, text);
-                startActivity(Intent.createChooser(i, "Compartir reporte"));
+                startActivity(Intent.createChooser(i, getString(R.string.share_report)));
             });
         }
-    }
 
-    private boolean write(Uri collection, ContentValues v, byte[] data) throws Exception {
-        ContentResolver r = getContentResolver();
-        Uri uri = r.insert(collection, v);
-        if (uri == null) return false;
-        try (OutputStream out = r.openOutputStream(uri)) {
-            if (out == null) return false;
-            out.write(data);
+        /** Opens this project's pages (privacy policy, source, update download) in the browser. */
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> openExternal(url));
         }
-        return true;
-    }
-
-    private static String clean(String name) {
-        return name == null ? "archivo" : name.replaceAll("[^A-Za-z0-9._ -]", "_");
     }
 }

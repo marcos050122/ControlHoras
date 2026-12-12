@@ -1,72 +1,90 @@
 # Control de Horas
 
-A simple Android app to log the days and hours you work and see your running total for each pay period (*quincena*: the 1st–15th and the 16th–end of the month).
+A simple Android time card. Set your usual schedule once and every workday counts automatically; you only tap the days that were different. See your running total for each pay period (*quincena*: the 1st–15th and the 16th–end of the month), day by day.
 
-Set your normal schedule once. Every workday counts automatically, so you only tap the days that were different: a shorter day, a Saturday you worked, or a day off. Everything is stored on the phone and works offline.
-
-> The app's interface is in Spanish.
+Available in **Spanish and English** (follows the phone's language). No account, no ads, no tracking: everything stays on the phone.
 
 ## Screenshots
 
-| Month (*Mes*) | Edit a day | Register (*Registro*) |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/month.png" width="240" alt="Month view with running total, pay period cards and calendar"> | <img src="docs/screenshots/day.png" width="240" alt="Editing a day: worked day with clock-in and clock-out times, or day off"> | <img src="docs/screenshots/register.png" width="240" alt="Register: each day with its hours and running total"> |
-| **Year** (*Año*) | **Settings** (*Ajustes*) | |
-| <img src="docs/screenshots/year.png" width="240" alt="Year view with a tile per month"> | <img src="docs/screenshots/settings.png" width="240" alt="Settings: name, schedule, unpaid break, workdays and backup"> | |
+| Month | Edit a day | Log | Year |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/en/1-month.png" width="200" alt="Month view with running total, pay period cards and calendar"> | <img src="docs/screenshots/en/2-day.png" width="200" alt="Editing a day: worked with clock-in and clock-out, or day off"> | <img src="docs/screenshots/en/3-log.png" width="200" alt="Log: each day with its hours and running total"> | <img src="docs/screenshots/en/4-year.png" width="200" alt="Year view with a tile per month"> |
+| **Settings** | **Backup** | **Welcome** | **Dark mode** |
+| <img src="docs/screenshots/en/5-settings.png" width="200" alt="Settings: language, name, schedule, break, workdays, week start, pay"> | <img src="docs/screenshots/en/6-backup.png" width="200" alt="Backup: save, send, restore from file or text, delete all data"> | <img src="docs/screenshots/en/7-welcome.png" width="200" alt="First-run setup"> | <img src="docs/screenshots/en/8-dark.png" width="200" alt="Month view in dark mode"> |
 
-*Screenshots use sample data.*
+Spanish screenshots are in [`docs/screenshots/es`](docs/screenshots/es). All screenshots use sample data.
 
 ## Features
 
-- **Running total.** The main number is the hours worked so far this month, with the projected month total and a progress bar.
-- **Pay periods.** Separate cards for the 1st–15th and the 16th–end of the month, each with hours worked out of hours projected.
-- **One-tap days.** Tap a day and choose *Día trabajado* (worked day: clock-in and clock-out prefilled from Settings, editable for that day) or *Día libre* (day off).
-- **Calendar.** Green for the first pay period, coral for the second. Past days are solid; upcoming days are lighter until they happen. Custom hours appear under the day number.
-- **Register** (*Registro*). Every day up to today, newest first, with its schedule, hours and the running total at the end of that day.
-- **Year.** All 12 months as tiles: totals for past months, the running total for the current month, projections for the rest.
-- **Hours and minutes.** Totals are shown as `H:MM`, summed in minutes so nothing gets lost to rounding.
-- **Unpaid break.** Optional break minutes subtracted from every worked day.
-- **Help.** An (i) button next to each value explains what it means.
-- **Backup.** Export all data to a file and restore it on another phone.
-- **Updates.** The app checks this repository for new releases. When one is available, a dot appears on the profile button; *Actualizaciones › Descargar e instalar* gets it. Updates install over the existing app and keep your data.
+- **Running total.** The main number is the hours worked so far, with the projected total and a progress bar.
+- **Pay periods.** Cards for the 1st–15th and the 16th–end, each with hours worked out of hours projected.
+- **One tap per day.** *Worked* (clock-in and clock-out prefilled, editable for that day) or *Day off*.
+- **Calendar.** Green for the first half, coral for the second; upcoming days lighter, days off striped, custom hours under the date. Swipe to change months; *Back to today* returns to the current month.
+- **Log.** Every day through today, most recent first, with its hours and the running total. Share the month report by any app.
+- **Year.** All 12 months at a glance; tap one for details.
+- **Hours and minutes.** Totals as `H:MM`, summed in minutes so nothing is lost to rounding.
+- **Optional extras.** Unpaid break subtracted from each worked day; hourly pay with estimated earnings in any common currency.
+- **Bilingual.** Spanish and English, automatic or chosen in Settings. Dates and times follow the language (e.g. `6:00 AM` vs `6:00`), and the week can start on Monday or Sunday.
+- **Help everywhere.** An (i) next to each value explains it.
+- **Backup.** Save a backup file to the phone, send it to another app, restore it from a file or pasted text, or delete all data.
+- **Accessible and polished.** Edge-to-edge layout, dark mode, predictive back gesture, bundled fonts (works fully offline).
 
-## Install
+## Two builds
+
+| Build | File | Where | Updates |
+|---|---|---|---|
+| **GitHub** | `ControlHoras-x.y.z.apk` | [Releases](https://github.com/marcos050122/ControlHoras/releases/latest) | In the app: *Profile › Updates* checks GitHub and downloads the new APK. Needs internet permission for that check only. |
+| **Google Play** | `ControlHoras-x.y.z.aab` | Upload to the Play Console | Through Google Play only. No internet permission. |
+
+Both come from the same code (`github` and `play` product flavors) and are signed with the same key.
+
+## Install (GitHub build)
 
 1. On your Android phone, open the [latest release](https://github.com/marcos050122/ControlHoras/releases/latest).
-2. Download `ControlHoras-x.y.z.apk` and open it.
-3. Allow installing apps from your browser if Android asks.
+2. Download `ControlHoras-x.y.z.apk` and open it. Allow installing from your browser if Android asks.
 
 Requires Android 10 or newer.
 
+## Google Play
+
+The app is ready for Google Play: it targets Android 16 (API 36), ships as an App Bundle, requests no permissions in the Play build, and collects no data. Store text, graphics, screenshots and the Play Console answers are in [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md).
+
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md). In short: all data stays on the device; nothing is collected or shared.
+
 ## How it works
 
-The app is a single HTML page (`app/src/main/assets/index.html`) running in an Android `WebView`. A small Java bridge (`MainActivity.java`) lets the page save backup files, share text, read the installed version, open the download for an update, and handle the back button. Data is kept in the WebView's local storage.
+The app is a single HTML page running in an Android `WebView`. A small Java bridge gives the page access to files, sharing, links, the app version and the back button.
 
 ```
-app/src/main/assets/index.html   The whole app: UI, calculations, storage
-app/src/main/java/.../MainActivity.java   WebView host and Android bridge
-.github/workflows/build-apk.yml   Builds and publishes releases
-CHANGELOG.md                      Release notes (one section per version)
-docs/screenshots/                 Images used in this README
+app/src/main/assets/index.html                 The app: UI, translations, calculations, storage
+app/src/main/assets/fonts/                     Inter and Inter Tight (SIL Open Font License)
+app/src/main/java/com/ym/horas/MainActivity.java   WebView host and Android bridge
+app/src/github/AndroidManifest.xml             Internet permission, GitHub build only
+.github/workflows/build-apk.yml                Builds and publishes releases
+CHANGELOG.md                                   Release notes, one section per version
+PRIVACY.md                                     Privacy policy
+docs/                                          Screenshots and Google Play material
 ```
 
 ## Releasing a new version
 
-1. Make the change in `app/src/main/assets/index.html`.
-2. Add a section at the top of `CHANGELOG.md`, for example `## 1.4.0`, with its notes. Add the same version to the `CHANGELOG` list inside `index.html`, which the app shows when it is offline.
+1. Make the change, mostly in `app/src/main/assets/index.html`. Add any new text to both the `es` and `en` sections of `STR`.
+2. Add a section at the top of `CHANGELOG.md`, e.g. `## 1.5.0`, and the same version (in both languages) to the `CHANGELOG` list in `index.html`.
 3. Push to `main`.
 
-The workflow reads the first version in `CHANGELOG.md`. If that release doesn't exist yet, it builds a signed APK and publishes it with the notes from that section. It also keeps the title and notes of every existing release in sync with `CHANGELOG.md`.
+The workflow reads the first version in `CHANGELOG.md`. If that release doesn't exist yet, it builds the signed APK and AAB and publishes them with the notes from that section. It also keeps the title and notes of every existing release in sync with `CHANGELOG.md`. The version code is derived from the version number (`1.4.0` → `10400`).
 
 ### Signing
 
-Every release is signed with the same key, so each update installs over the previous one without losing data. The key is not in this repository:
+Every build is signed with the same key, so updates install over the previous version and keep the user's data. The key is not in this repository:
 
 - **GitHub:** repository secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`.
 - **Local builds:** `release.keystore` and `keystore.properties` in the project folder (both ignored by git).
 
-Keep a backup of the keystore. If it is lost, future versions can't be installed over the existing app.
+Keep a backup of the keystore and its password. Without them, new versions can't be installed over the existing app, and new uploads to Google Play can't be signed.
 
 ## Building locally
 
-Open the project in Android Studio and choose *Build › Generate App Bundles or APKs › Generate APKs*. With `keystore.properties` present, local builds use the same release key.
+Open the project in Android Studio, pick the `githubDebug` or `playDebug` build variant, and run it. For release files: *Build › Generate App Bundles or APKs*.
