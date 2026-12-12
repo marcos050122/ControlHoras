@@ -88,16 +88,23 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
 
         // Edge-to-edge: draw under the system bars and tell the page how much room they take.
+        // When the keyboard is open, shrink the WebView above it (edge-to-edge apps don't get
+        // adjustResize from the system), so the focused field can be scrolled into view.
         web.setOnApplyWindowInsetsListener((v, ins) -> {
+            int keyboard;
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                keyboard = ins.getInsets(WindowInsets.Type.ime()).bottom;
                 insetTop = b.top;
-                insetBottom = b.bottom;
-                v.setPadding(b.left, 0, b.right, 0);
+                insetBottom = keyboard > 0 ? 0 : b.bottom;
+                v.setPadding(b.left, 0, b.right, keyboard);
             } else {
+                int bottom = ins.getSystemWindowInsetBottom();
+                int bars = ins.getStableInsetBottom();
+                keyboard = bottom > bars ? bottom : 0;
                 insetTop = ins.getSystemWindowInsetTop();
-                insetBottom = ins.getSystemWindowInsetBottom();
-                v.setPadding(ins.getSystemWindowInsetLeft(), 0, ins.getSystemWindowInsetRight(), 0);
+                insetBottom = keyboard > 0 ? 0 : bottom;
+                v.setPadding(ins.getSystemWindowInsetLeft(), 0, ins.getSystemWindowInsetRight(), keyboard);
             }
             pushInsets();
             return ins;

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1
+- The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)
+
 ## 1.4.0
 - The app is now in Spanish and English and follows the phone's language; you can change it in Settings
 - Settings, Backup, Updates and About are now separate screens in the profile menu

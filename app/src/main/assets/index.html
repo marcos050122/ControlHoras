@@ -115,7 +115,7 @@ nav.tabs button[aria-current=true]{color:var(--c)}
 .panel.on{display:flex}
 .pbar{flex:none;display:flex;align-items:center;gap:8px;background:var(--g);color:#fff;padding:calc(10px + var(--it)) 12px 10px}
 .pbar h2{margin:0;font-size:22px}
-.pbody{flex:1;overflow:auto;padding:16px 16px calc(24px + var(--ib));max-width:560px;width:100%;margin:0 auto}
+.pbody{flex:1;overflow:auto;padding:16px 16px calc(96px + var(--ib));max-width:560px;width:100%;margin:0 auto}
 .pbody h3{font-size:13px;margin:22px 0 8px;color:var(--mut);text-transform:none;font-weight:700;letter-spacing:.01em}
 .pbody h3:first-child{margin-top:4px}
 .lab{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:4px}
@@ -436,6 +436,7 @@ en:{total:['Worked so far','The hours you have worked this month, added up day b
 };
 // notas de cada versión en los dos idiomas / release notes in both languages
 const CHANGELOG=[
+  ['1.4.1','2026-12-12',{es:['El teclado ya no tapa el campo que estás llenando (por ejemplo, Pago por hora en Ajustes)'],en:['The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)']}],
   ['1.4.0','2026-12-12',{es:['La app ahora está en español e inglés y usa el idioma del teléfono; puedes cambiarlo en Ajustes','Ajustes, Respaldo, Actualizaciones y Acerca de son pantallas separadas','Bienvenida inicial para configurar tu horario en segundos','Respaldo más fácil: guardar, enviar o restaurar desde un archivo, y borrar todos los datos','Pago por hora opcional para ver cuánto llevas ganado','Compartir el reporte del mes desde Registro','Botón "Ir a hoy" y cambio de mes deslizando el calendario','La semana puede empezar en lunes o domingo','Modo oscuro y fuentes incluidas, sin necesidad de internet'],
     en:['The app is now in Spanish and English and follows the phone language; you can change it in Settings','Settings, Backup, Updates and About are now separate screens','Welcome screen to set up your schedule in seconds','Easier backups: save, send or restore from a file, and delete all data','Optional hourly pay to see your estimated earnings','Share the month report from the Log','"Back to today" button and swipe to change months','The week can start on Monday or Sunday','Dark mode and bundled fonts, no internet needed']}],
   ['1.3.0','2026-12-11',{es:['Lo principal ahora es el acumulado: las horas que llevas trabajadas hasta hoy','Nueva pestaña Registro con el total acumulado día a día','Los días que todavía no llegan se ven más claros'],en:['The main number is now your running total: hours worked so far','New Log tab with the running total day by day','Upcoming days are shown lighter']}],
@@ -781,6 +782,13 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){window.onAndroidBack();return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('.panel.on,.sheet.on,.dlg.on'))return;
   if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+// teclado: mantener visible el campo activo / keyboard: keep the focused field visible
+const isField=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+const revealField=()=>{const a=document.activeElement;if(isField(a))a.scrollIntoView({block:'center',behavior:'smooth'})};
+let revealT=0;
+window.addEventListener('resize',()=>{clearTimeout(revealT);revealT=setTimeout(revealField,60)});
+document.addEventListener('focusin',e=>{if(isField(e.target)){clearTimeout(revealT);revealT=setTimeout(revealField,350)}});
 
 setLang();render();
 if(FIRST)openOnboarding();
