@@ -22,6 +22,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.OutputStream;
@@ -36,10 +37,13 @@ public class MainActivity extends Activity {
     private static final String REPO_URL = "https://github.com/marcos050122/ControlHoras";
 
     private WebView web;
+    private FrameLayout root;
+    private int lastKeyboard = -1;
     private ValueCallback<Uri[]> fileCallback;
     private int insetTop, insetBottom;
 
     @Override
+    @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         boolean night = isNight();
@@ -88,9 +92,15 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
 
         // Edge-to-edge: draw under the system bars and tell the page how much room they take.
-        // When the keyboard is open, shrink the WebView above it (edge-to-edge apps don't get
-        // adjustResize from the system), so the focused field can be scrolled into view.
-        web.setOnApplyWindowInsetsListener((v, ins) -> {
+        // The WebView lives in a container. When the keyboard opens, the container gets bottom
+        // padding equal to the keyboard height, so the WebView itself becomes shorter and the
+        // page can scroll the focused field into view. (Edge-to-edge apps don't get this
+        // resize from the system, and padding on the WebView itself doesn't shrink the page.)
+        root = new FrameLayout(this);
+        root.setBackgroundColor(night ? 0xFF0B1F1B : Color.WHITE);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener((v, ins) -> {
             int keyboard;
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -107,10 +117,15 @@ public class MainActivity extends Activity {
                 v.setPadding(ins.getSystemWindowInsetLeft(), 0, ins.getSystemWindowInsetRight(), keyboard);
             }
             pushInsets();
-            return ins;
+            if (keyboard != lastKeyboard) {
+                lastKeyboard = keyboard;
+                if (keyboard > 0) web.postDelayed(() -> web.evaluateJavascript(
+                        "window.revealField&&revealField()", null), 120);
+            }
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : ins.consumeSystemWindowInsets();
         });
 
-        setContentView(web);
+        setContentView(root);
         setupSystemBars(night);
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);

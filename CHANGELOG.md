@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2
+- Proper fix: the screen fits above the keyboard and the field you are filling stays in view
+
 ## 1.4.1
 - The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)
 

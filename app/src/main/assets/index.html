@@ -436,6 +436,7 @@ en:{total:['Worked so far','The hours you have worked this month, added up day b
 };
 // notas de cada versión en los dos idiomas / release notes in both languages
 const CHANGELOG=[
+  ['1.4.2','2026-12-12',{es:['Arreglo definitivo: la pantalla se ajusta encima del teclado y el campo que llenas queda a la vista'],en:['Proper fix: the screen fits above the keyboard and the field you are filling stays in view']}],
   ['1.4.1','2026-12-12',{es:['El teclado ya no tapa el campo que estás llenando (por ejemplo, Pago por hora en Ajustes)'],en:['The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)']}],
   ['1.4.0','2026-12-12',{es:['La app ahora está en español e inglés y usa el idioma del teléfono; puedes cambiarlo en Ajustes','Ajustes, Respaldo, Actualizaciones y Acerca de son pantallas separadas','Bienvenida inicial para configurar tu horario en segundos','Respaldo más fácil: guardar, enviar o restaurar desde un archivo, y borrar todos los datos','Pago por hora opcional para ver cuánto llevas ganado','Compartir el reporte del mes desde Registro','Botón "Ir a hoy" y cambio de mes deslizando el calendario','La semana puede empezar en lunes o domingo','Modo oscuro y fuentes incluidas, sin necesidad de internet'],
     en:['The app is now in Spanish and English and follows the phone language; you can change it in Settings','Settings, Backup, Updates and About are now separate screens','Welcome screen to set up your schedule in seconds','Easier backups: save, send or restore from a file, and delete all data','Optional hourly pay to see your estimated earnings','Share the month report from the Log','"Back to today" button and swipe to change months','The week can start on Monday or Sunday','Dark mode and bundled fonts, no internet needed']}],
@@ -785,7 +786,7 @@ document.addEventListener('keydown',e=>{
 
 // teclado: mantener visible el campo activo / keyboard: keep the focused field visible
 const isField=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
-const revealField=()=>{const a=document.activeElement;if(isField(a))a.scrollIntoView({block:'center',behavior:'smooth'})};
+const revealField=window.revealField=()=>{const a=document.activeElement;if(isField(a))a.scrollIntoView({block:'center',behavior:'smooth'})};
 let revealT=0;
 window.addEventListener('resize',()=>{clearTimeout(revealT);revealT=setTimeout(revealField,60)});
 document.addEventListener('focusin',e=>{if(isField(e.target)){clearTimeout(revealT);revealT=setTimeout(revealField,350)}});
