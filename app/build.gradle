@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' }
 
-// La versión viene de la etiqueta de GitHub (v1.2.0 -> 1.2.0). Local: valores por defecto.
+// Version comes from the release workflow (-PvName/-PvCode). Local builds use these defaults.
 def vName = project.findProperty('vName') ?: '1.1.0'
 def vCode = (project.findProperty('vCode') ?: '2') as Integer
 
-// Llave de firma: nunca va en el repositorio.
-// En GitHub viene de los secretos; en la PC, de keystore.properties (ignorado por git).
+// Signing key: never stored in the repository.
+// On GitHub it comes from secrets; locally from keystore.properties (ignored by git).
 def ks = new Properties()
 def ksFile = rootProject.file('keystore.properties')
 if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
@@ -33,7 +33,7 @@ android {
         }
     }
     buildTypes {
-        // Misma llave en todas las compilaciones: cada versión se instala encima sin borrar datos.
+        // Same key for every build, so each version installs over the previous one and keeps data.
         debug { if (ksPath) signingConfig signingConfigs.release }
         release {
             minifyEnabled false

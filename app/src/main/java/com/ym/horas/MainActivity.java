@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);   // guarda los registros en el teléfono
+        s.setDomStorageEnabled(true);   // keeps the user's records on the phone
         s.setAllowFileAccess(true);
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(), "Android");
@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    /** Botón atrás: la app decide (cerrar ventanas, volver a Mes, avisar antes de salir). */
+    /** Back button: the page decides (close dialogs, return to the month view, confirm before exit). */
     @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.onAndroidBack ? onAndroidBack() : false", result -> {
@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         android.webkit.CookieManager.getInstance().flush();
     }
 
-    /** Funciones que la página llama con window.Android.* */
+    /** Functions the page calls through window.Android.* */
     class Bridge {
         @JavascriptInterface
         public boolean saveImage(String base64Png, String name) {
@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Abre la descarga del APK nuevo en el navegador del teléfono (solo enlaces de GitHub). */
+        /** Opens the new APK download in the phone's browser (GitHub links only). */
         @JavascriptInterface
         public void openUrl(String url) {
             if (url == null || !url.startsWith("https://github.com/")) return;

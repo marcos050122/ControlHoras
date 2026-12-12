@@ -1,6 +1,7 @@
-name: Publicar versión
-# Al subir cambios a main: lee la versión de la primera sección "## x.y.z" de CHANGELOG.md.
-# Si esa versión todavía no existe en GitHub, compila el APK firmado y la publica.
+name: Release
+# On every push to main: read the version from the first "## x.y.z" section of CHANGELOG.md.
+# If that release doesn't exist yet, build the signed APK and publish it.
+# Also keep the title and notes of existing releases in sync with CHANGELOG.md.
 on:
   push:
     branches: [main]
@@ -14,28 +15,28 @@ jobs:
       GH_TOKEN: '${{ github.token }}'
     steps:
       - uses: actions/checkout@v4
-      - name: Leer versión
+      - name: Read version
         id: v
         run: |
           VER=$(grep -m1 -E '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4- | tr -d '[:space:]')
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           if gh release view "v$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "La versión $VER ya está publicada; no hay nada que hacer."
+            echo "Version $VER is already released; nothing to build."
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-java@v4
         if: steps.v.outputs.skip != '1'
         with: { distribution: temurin, java-version: '17' }
-      - name: Preparar llave de firma
+      - name: Prepare signing key
         if: steps.v.outputs.skip != '1'
         env: { KEYSTORE_BASE64: '${{ secrets.KEYSTORE_BASE64 }}' }
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "Falta el secreto KEYSTORE_BASE64"; exit 1; fi
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "Missing secret KEYSTORE_BASE64"; exit 1; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-      - name: Aceptar licencias del SDK (ya viene instalado en GitHub)
+      - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         if: steps.v.outputs.skip != '1'
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - name: Compilar APK
+      - name: Build APK
         if: steps.v.outputs.skip != '1'
         env:
           KEYSTORE_FILE: '${{ runner.temp }}/release.keystore'
@@ -45,9 +46,18 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease -PvName="$VER" -PvCode="$((GITHUB_RUN_NUMBER + 10))"
           cp app/build/outputs/apk/release/app-release.apk "ControlHoras-$VER.apk"
-      - name: Publicar versión
+      - name: Publish release
         if: steps.v.outputs.skip != '1'
         run: |
           VER="${{ steps.v.outputs.ver }}"
           awk -v v="## $VER" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
-          gh release create "v$VER" "ControlHoras-$VER.apk" --target "$GITHUB_SHA" --title "Versión $VER" --notes-file notes.md
+          gh release create "v$VER" "ControlHoras-$VER.apk" --target "$GITHUB_SHA" --title "Version $VER" --notes-file notes.md
+      - name: Sync release notes with CHANGELOG.md
+        run: |
+          for TAG in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName'); do
+            V="${TAG#v}"
+            awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > sync-notes.md
+            if [ -s sync-notes.md ]; then
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Version $V" --notes-file sync-notes.md
+            fi
+          done

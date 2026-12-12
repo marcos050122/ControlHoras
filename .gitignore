@@ -7,7 +7,7 @@ local.properties
 *.iml
 *.apk
 captures/
-# Llave de firma: nunca al repositorio
+# Signing key: never commit it
 *.keystore
 *.jks
 keystore.properties
