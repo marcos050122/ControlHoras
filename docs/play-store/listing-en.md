@@ -11,7 +11,7 @@ Control de Horas is a simple time card for your phone. Set your usual schedule o
 
 WHAT YOU SEE
 • Your running total: hours worked so far this month, with the projected total and a progress bar.
-• Two pay periods per month (1st–15th and 16th–end), each with hours worked out of hours projected.
+• Your pay periods: weekly, every two weeks, twice a month (1st–15th and 16th–end) or monthly, with hours worked out of hours projected.
 • A clear calendar: past days solid, upcoming days lighter, days off striped, and custom hours under the date.
 • A day-by-day log with the running total at the end of each day.
 • A year view with every month at a glance.
@@ -24,7 +24,7 @@ MADE TO BE EASY
 • Share the month report by WhatsApp, email or any app.
 • An (i) next to every value explains what it means.
 • Spanish and English, following your phone's language.
-• Week can start on Monday or Sunday. Dark mode supported.
+• Week can start on any day. Dark mode supported.
 
 PRIVATE BY DESIGN
 • No account, no ads, no tracking.

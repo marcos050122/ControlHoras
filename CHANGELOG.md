@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+- Choose how often you are paid: every week, every two weeks (14 days), twice a month (1st-15th and 16th-end) or every month, in Settings or on the welcome screen
+- One card per week or 14-day period, and those that cross into another month are counted whole
+- The log and the shared report are grouped by the pay period you choose
+- The week can start on any day
+
 ## 1.4.2
 - Proper fix: the screen fits above the keyboard and the field you are filling stays in view
 

@@ -4,14 +4,14 @@
 Control de Horas
 
 **Descripción breve** (máx. 80)
-Lleva la cuenta de tus días y horas de trabajo y mira tu total por quincena.
+Lleva la cuenta de tus horas de trabajo por semana, quincena o mes.
 
 **Descripción completa** (máx. 4000)
 Control de Horas es una tarjeta de horas sencilla para tu teléfono. Configura tu horario normal una vez y cada día de trabajo se cuenta solo. Solo tocas los días que fueron distintos: un día más corto, un sábado que trabajaste o un día libre.
 
 LO QUE VES
 • Tu acumulado: las horas que llevas trabajadas este mes, con el total previsto y una barra de avance.
-• Dos quincenas por mes (del 1 al 15 y del 16 al último día), cada una con lo trabajado de lo previsto.
+• Tu período de pago: semanal, cada dos semanas, quincenal (del 1 al 15 y del 16 al último día) o mensual, con lo trabajado de lo previsto.
 • Un calendario claro: días pasados en color sólido, días por venir más claros, días libres rayados y las horas distintas debajo de la fecha.
 • Un registro día por día con el total acumulado al terminar cada día.
 • Una vista del año con todos los meses de un vistazo.
@@ -24,7 +24,7 @@ FÁCIL DE USAR
 • Comparte el reporte del mes por WhatsApp, correo o cualquier app.
 • Un botón (i) junto a cada dato explica qué significa.
 • En español e inglés, según el idioma de tu teléfono.
-• La semana puede empezar en lunes o domingo. Con modo oscuro.
+• La semana puede empezar cualquier día. Con modo oscuro.
 
 PRIVADA DESDE EL DISEÑO
 • Sin cuentas, sin anuncios, sin rastreo.

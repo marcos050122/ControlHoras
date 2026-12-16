@@ -7,8 +7,8 @@
 <title>Control de Horas</title>
 <style>
 /* VOICE: practical, calm time card anyone can use; one tap per day, nothing to scroll
-   IDEA: the paper time card: green band, coral running total, two pay-period cards, calendar
-   PICTURE: the month calendar, green 1st half, coral 2nd half, upcoming days lighter
+   IDEA: the paper time card: green band, coral running total, pay-period cards (week, half month or month), calendar
+   PICTURE: the month calendar, green and coral alternate by pay period, upcoming days lighter
    COLOUR and TYPE: #00463c green, #ff6f59 coral, #e6f5c8 lime-white; Inter Tight + Inter (bundled)
    LAYOUT: fixed-height app: header with month arrows and total, cards, calendar, three bottom tabs */
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
@@ -61,9 +61,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .q .pr{height:4px;border-radius:2px;background:var(--off);margin-top:5px;overflow:hidden}.q .pr span{display:block;height:100%;background:var(--g)}.q.b .pr span{background:var(--c)}
 .q .r{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q .r b{color:var(--ink);font-weight:700}
+.qs.wk{gap:6px}.qs.wk .q{padding:4px 6px 6px 8px;border-top-width:4px}.qs.wk .q.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.qs.wk .q h3{font-size:12px}.qs.wk h3 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qs.wk .big{font-size:19px}.qs.wk .big small{font-size:12px;margin-left:2px}.qs.wk .pr{margin-top:3px}
 .legend{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap;justify-content:center;margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
-.calw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;touch-action:pan-y}
+.calw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;margin:0 -6px;padding:14px 6px 0;overflow-y:auto;touch-action:pan-y}
 .cal{display:grid;gap:6px;grid-template-columns:repeat(7,44px)}
 .cal .h{text-align:center;font-size:12px;color:var(--mut);font-weight:600;align-self:end}
 .d{border-radius:12px;border:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:var(--ink);padding:0;position:relative;line-height:1.05;aspect-ratio:1;transition:transform .12s}
@@ -75,6 +77,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .d.l{background:repeating-linear-gradient(135deg,var(--off) 0 6px,var(--card) 6px 12px);color:var(--mut)}
 .d.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .d.e{visibility:hidden}
+.d.out{opacity:.5}
 .yh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;color:var(--mut)}
 .yh .sb{border:1px solid var(--line);background:var(--card);border-radius:16px;height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:var(--ink);margin-left:auto}
 .yh .sb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -170,7 +173,7 @@ textarea.in{height:110px;padding:10px;font-size:13px}
 .ob .pbody{display:flex;flex-direction:column}
 .obh{background:var(--g);color:#fff;padding:calc(28px + var(--it)) 20px 22px}
 .obh h2{margin:0;font-size:30px}.obh p{margin:6px 0 0;color:var(--lime);font-size:15px}
-@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
+@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.qs.wk .big{font-size:18px}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
 </head>
@@ -193,7 +196,7 @@ textarea.in{height:110px;padding:10px;font-size:13px}
     <div class="qs" id="qs"></div>
     <div class="calw" id="calw">
       <div class="cal" id="cal"></div>
-      <div class="legend"><span><i style="background:var(--g)"></i><span data-t="lg1"></span></span><span><i style="background:var(--c)"></i><span data-t="lg2"></span></span><span><i style="background:color-mix(in srgb,var(--g) 15%,var(--card))"></i><span data-t="lgUp"></span></span><span><i style="background:repeating-linear-gradient(135deg,var(--off) 0 3px,var(--card) 3px 6px)"></i><span data-t="lgOff"></span></span><button class="i" type="button" data-i="cal" data-ta="whatIs"></button></div>
+      <div class="legend"><span id="lgP" style="display:contents"></span><span><i style="background:color-mix(in srgb,var(--g) 15%,var(--card))"></i><span data-t="lgUp"></span></span><span><i style="background:repeating-linear-gradient(135deg,var(--off) 0 3px,var(--card) 3px 6px)"></i><span data-t="lgOff"></span></span><button class="i" type="button" data-i="cal" data-ta="whatIs"></button></div>
     </div>
   </section>
   <section class="view" id="vReg">
@@ -236,9 +239,13 @@ textarea.in{height:110px;padding:10px;font-size:13px}
     <div class="fld"><div class="lab"><span data-t="break"></span><button class="i" type="button" data-i="br" data-ta="whatIs"></button></div><input class="in" id="cBr" type="number" inputmode="numeric" min="0" max="240"></div>
     <p class="note" id="cDay"></p>
     <div class="fld"><div class="lab"><span data-t="workdays"></span><button class="i" type="button" data-i="dias" data-ta="whatIs"></button></div><div class="days" id="cDays"></div></div>
-    <div class="fld"><div class="lab"><span data-t="weekStart"></span></div>
-      <select class="in" id="cWs"><option value="auto" data-t="auto"></option><option value="1" data-t="monday"></option><option value="0" data-t="sunday"></option></select></div>
+    <div class="fld" id="cWsF"><div class="lab"><span data-t="weekStart"></span></div>
+      <select class="in" id="cWs"></select></div>
     <h3 data-t="secPay"></h3>
+    <div class="fld"><div class="lab"><span data-t="payEvery"></span><button class="i" type="button" data-i="pay" data-ta="whatIs"></button></div>
+      <select class="in" id="cPay"><option value="week" data-t="payWeek"></option><option value="two" data-t="payTwo"></option><option value="half" data-t="payHalf"></option><option value="month" data-t="payMonth"></option></select></div>
+    <div class="fld" id="cPdF"><div class="lab"><span data-t="payFrom"></span><button class="i" type="button" data-i="pd" data-ta="whatIs"></button></div><input class="in" id="cPd" type="date"></div>
+    <p class="note" id="cPayN"></p>
     <div class="row2">
       <div class="fld"><div class="lab"><span data-t="rate"></span><button class="i" type="button" data-i="rate" data-ta="whatIs"></button></div><input class="in" id="cRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
       <div class="fld"><div class="lab"><span data-t="currency"></span></div><select class="in" id="cCur"></select></div>
@@ -307,6 +314,10 @@ textarea.in{height:110px;padding:10px;font-size:13px}
       <div class="fld"><div class="lab"><span data-t="clockOut"></span></div><input class="in" id="oT2" type="time" value="17:00"></div>
     </div>
     <div class="fld"><div class="lab"><span data-t="workdays"></span></div><div class="days" id="oDays"></div></div>
+    <div class="fld"><div class="lab"><span data-t="payEvery"></span></div>
+      <select class="in" id="oPay"><option value="week" data-t="payWeek"></option><option value="two" data-t="payTwo"></option><option value="half" data-t="payHalf"></option><option value="month" data-t="payMonth"></option></select></div>
+    <div class="fld" id="oWsF" hidden><div class="lab"><span data-t="payWeekStart"></span></div><select class="in" id="oWs"></select></div>
+    <div class="fld" id="oPdF" hidden><div class="lab"><span data-t="payFrom"></span><button class="i" type="button" data-i="pd" data-ta="whatIs"></button></div><input class="in" id="oPd" type="date"></div>
     <p class="note" data-t="obNote"></p>
     <button class="btn ok" id="oGo" type="button" data-t="obGo"></button>
   </div>
@@ -346,11 +357,11 @@ textarea.in{height:110px;padding:10px;font-size:13px}
 // ---------- textos / strings ----------
 const STR={
 es:{prev:'Anterior',next:'Siguiente',profile:'Perfil y opciones',whatIs:'Qué es esto',hours:'horas',back:'Volver',sections:'Secciones',
-  heroCur:'Acumulado hasta hoy',heroPastM:'Total del mes',heroPastY:'Total del año',heroFut:'Previsto',
+  heroCur:'Acumulado hasta hoy',heroCurM:'Acumulado del mes hasta hoy',heroPastM:'Total del mes',heroPastY:'Total del año',heroFut:'Previsto',
   lineCur:'de {0} previstas · {1} de {2}',schedule:'Horario {0}–{1}',goToday:'Ir a hoy',
   day1:'día',dayN:'días',wday1:'día trabajado',wdayN:'días trabajados',wkday1:'día de trabajo',wkdayN:'días de trabajo',off1:'libre',offN:'libres',
   q1:'1ra · 1–15',q2:'2da · 16–{0}',q1L:'1ra quincena · 1–15',q2L:'2da quincena · 16–{0}',of:'de {0}',xOfY:'{0} de {1}',
-  lg1:'1ra',lg2:'2da',lgUp:'Previsto',lgOff:'Libre',cellOff:'libre',
+  weekL:'Semana {0}',twoL:'Período {0}',lg1:'1ra',lg2:'2da',lgW:'Trabajado',lgUp:'Previsto',lgOff:'Libre',cellOff:'libre',
   tabMonth:'Mes',tabLog:'Registro',tabYear:'Año',
   regHint:'Más reciente primero',share:'Compartir',colDay:'Día',colTime:'Horario',colHours:'Horas',colTotal:'Acumulado',today:'hoy',
   regNotYet:'Este mes todavía no empieza.',regEmpty:'Todavía no hay días registrados este mes.',regProj:'Previsto: {0} horas.',regLeft:'Faltan {0} horas previstas para cerrar el mes en {1}.',
@@ -360,8 +371,8 @@ es:{prev:'Anterior',next:'Siguiente',profile:'Perfil y opciones',whatIs:'Qué es
   counts:'Cuenta {0} horas',minusBreak:' (descontando {0} min de descanso)',badTime:'La salida tiene que ser después de la entrada.',saveWorked:'Guardar día trabajado',saved:'Guardado',
   noName:'Sin nombre',perDay:'{0} h por día',settings:'Ajustes',backup:'Respaldo',updates:'Actualizaciones',about:'Acerca de',
   secGeneral:'General',language:'Idioma',langAuto:'Automático (idioma del teléfono)',name:'Nombre',nameOpt:'Nombre (opcional)',secSchedule:'Horario normal',break:'Descanso sin pagar (minutos)',
-  normalDay:'Un día normal cuenta {0} horas.',workdays:'Días de trabajo',weekStart:'La semana empieza en',auto:'Automático',monday:'Lunes',sunday:'Domingo',
-  secPay:'Pago (opcional)',rate:'Pago por hora',currency:'Moneda',
+  normalDay:'Un día normal cuenta {0} horas.',workdays:'Días de trabajo',weekStart:'La semana empieza en',auto:'Automático',
+  secPay:'Pago',payEvery:'Cada cuánto te pagan',payWeek:'Cada semana',payTwo:'Cada dos semanas (14 días)',payFrom:'Primer día de un período de pago',payTwoN:'Tu período actual es {0}. Si no coincide con tu recibo de pago, cambia la fecha.',payHalf:'Cada quincena (1–15 y 16–fin de mes)',payMonth:'Cada mes',payWeekStart:'Tu semana de pago empieza en',payWeekN:'Tu semana de pago va de {0} a {1}. Para cambiarla, usa "La semana empieza en".',rate:'Pago por hora',currency:'Moneda',
   bkIntro:'Tus datos se guardan solo en este teléfono. Haz una copia para no perderlos si cambias de teléfono o desinstalas la app.',
   bkMake:'Hacer una copia',bkSave:'Guardar copia en el teléfono',bkShare:'Enviar copia (WhatsApp, correo…)',bkRestore:'Restaurar',bkFromFile:'Restaurar desde un archivo',bkFromText:'Restaurar pegando el texto',bkPastePh:'Pega aquí el texto de la copia',restore:'Restaurar',
   bkDanger:'Zona de peligro',bkDelete:'Borrar todos los datos',bkSaved:'Copia guardada en Descargas',bkCopied:'Copia copiada. Guárdala en una nota o envíatela.',bkFail:'No se pudo guardar la copia',
@@ -369,17 +380,17 @@ es:{prev:'Anterior',next:'Siguiente',profile:'Perfil y opciones',whatIs:'Qué es
   cfRestoreT:'¿Restaurar esta copia?',cfRestoreP:'Tus datos actuales se reemplazarán por los de la copia.',cfDelT:'¿Borrar todos los datos?',cfDelP:'Se borrarán tu horario y todos los días marcados. Esto no se puede deshacer. Si quieres conservarlos, haz una copia primero.',delete:'Borrar',cancel:'Cancelar',deleted:'Datos borrados',
   installed:'Versión instalada',upNew:'Nueva versión {0}',upOk:'Estás al día',upCheck:'Buscar actualización',upInstall:'Descargar e instalar {0}',upSearching:'Buscando…',
   upHasNew:'Hay una versión nueva lista para instalar.',upLatest:'Ya tienes la versión más reciente.',upErr:'No se pudo revisar. Verifica tu conexión e intenta otra vez.',upDl:'Se está descargando. Cuando termine, ábrelo y toca Actualizar. Tus datos se conservan.',
-  whatsNew:'Novedades',version:'Versión {0}',abTag:'Lleva la cuenta de tus días y horas de trabajo por quincena.',abPrivacyT:'Privacidad',
+  whatsNew:'Novedades',version:'Versión {0}',abTag:'Lleva la cuenta de tus días y horas de trabajo por semana, quincena o mes.',abPrivacyT:'Privacidad',
   abPrivacy:'Todo se guarda solo en este teléfono. La app no tiene cuentas, no recoge datos y no comparte nada con nadie.',privacyPolicy:'Política de privacidad',sourceCode:'Código fuente',feedback:'Enviar comentarios o reportar un problema',
   obTitle:'Bienvenido',obIntro:'Configura tu horario normal. Los días de trabajo se cuentan solos; solo tocas los días que fueron distintos.',obNote:'Puedes cambiar todo esto después en Ajustes.',obGo:'Empezar',
   gotIt:'Entendido',copyThis:'Copia este texto',pressBack:'Toca atrás otra vez para salir',copied:'Copiado',
-  rpTitle:'Reporte de horas',rpTotal:'Total acumulado: {0} h',rpOf:' de {0} previstas',rpPay:'Pago estimado: {0}',rpOff:'libre'},
+  rpTitle:'Reporte de horas',rpTotal:'Total acumulado: {0} h',rpTotalM:'Total de {0}: {1} h',rpOf:' de {0} previstas',rpPay:'Pago estimado: {0}',rpOff:'libre'},
 en:{prev:'Previous',next:'Next',profile:'Profile and options',whatIs:'What is this',hours:'hours',back:'Back',sections:'Sections',
-  heroCur:'Worked so far',heroPastM:'Month total',heroPastY:'Year total',heroFut:'Projected',
+  heroCur:'Worked so far',heroCurM:'Worked so far this month',heroPastM:'Month total',heroPastY:'Year total',heroFut:'Projected',
   lineCur:'of {0} projected · {1} of {2}',schedule:'Schedule {0}–{1}',goToday:'Back to today',
   day1:'day',dayN:'days',wday1:'day worked',wdayN:'days worked',wkday1:'workday',wkdayN:'workdays',off1:'day off',offN:'days off',
   q1:'1st · 1–15',q2:'2nd · 16–{0}',q1L:'1st half · 1–15',q2L:'2nd half · 16–{0}',of:'of {0}',xOfY:'{0} of {1}',
-  lg1:'1st half',lg2:'2nd half',lgUp:'Upcoming',lgOff:'Day off',cellOff:'off',
+  weekL:'Week of {0}',twoL:'Pay period {0}',lg1:'1st half',lg2:'2nd half',lgW:'Worked',lgUp:'Upcoming',lgOff:'Day off',cellOff:'off',
   tabMonth:'Month',tabLog:'Log',tabYear:'Year',
   regHint:'Most recent first',share:'Share',colDay:'Day',colTime:'Time',colHours:'Hours',colTotal:'Total',today:'today',
   regNotYet:"This month hasn't started yet.",regEmpty:'No days logged this month yet.',regProj:'Projected: {0} hours.',regLeft:'{0} more hours projected, for a month total of {1}.',
@@ -389,8 +400,8 @@ en:{prev:'Previous',next:'Next',profile:'Profile and options',whatIs:'What is th
   counts:'Counts {0} hours',minusBreak:' (minus {0} min break)',badTime:'Clock-out must be after clock-in.',saveWorked:'Save worked day',saved:'Saved',
   noName:'No name',perDay:'{0} h per day',settings:'Settings',backup:'Backup',updates:'Updates',about:'About',
   secGeneral:'General',language:'Language',langAuto:'Automatic (phone language)',name:'Name',nameOpt:'Name (optional)',secSchedule:'Usual schedule',break:'Unpaid break (minutes)',
-  normalDay:'A normal day counts {0} hours.',workdays:'Workdays',weekStart:'Week starts on',auto:'Automatic',monday:'Monday',sunday:'Sunday',
-  secPay:'Pay (optional)',rate:'Hourly pay',currency:'Currency',
+  normalDay:'A normal day counts {0} hours.',workdays:'Workdays',weekStart:'Week starts on',auto:'Automatic',
+  secPay:'Pay',payEvery:'How often you are paid',payWeek:'Every week',payTwo:'Every two weeks (14 days)',payFrom:'First day of a pay period',payTwoN:'Your current period is {0}. If it doesn\'t match your pay stub, change the date.',payHalf:'Twice a month (1–15 and 16–end)',payMonth:'Every month',payWeekStart:'Your pay week starts on',payWeekN:'Your pay week runs {0} to {1}. To change it, use "Week starts on".',rate:'Hourly pay',currency:'Currency',
   bkIntro:"Your data is stored only on this phone. Make a copy so you don't lose it if you change phones or uninstall the app.",
   bkMake:'Make a copy',bkSave:'Save copy to this phone',bkShare:'Send copy (WhatsApp, email…)',bkRestore:'Restore',bkFromFile:'Restore from a file',bkFromText:'Restore by pasting text',bkPastePh:'Paste the backup text here',restore:'Restore',
   bkDanger:'Danger zone',bkDelete:'Delete all data',bkSaved:'Copy saved to Downloads',bkCopied:'Copy copied. Keep it in a note or send it to yourself.',bkFail:"Couldn't save the copy",
@@ -402,7 +413,7 @@ en:{prev:'Previous',next:'Next',profile:'Profile and options',whatIs:'What is th
   abPrivacy:"Everything is stored only on this phone. The app has no accounts, collects no data and shares nothing with anyone.",privacyPolicy:'Privacy policy',sourceCode:'Source code',feedback:'Send feedback or report a problem',
   obTitle:'Welcome',obIntro:'Set your usual schedule. Workdays count automatically; you only tap the days that were different.',obNote:'You can change all of this later in Settings.',obGo:'Get started',
   gotIt:'Got it',copyThis:'Copy this text',pressBack:'Press back again to exit',copied:'Copied',
-  rpTitle:'Hours report',rpTotal:'Total so far: {0} h',rpOf:' of {0} projected',rpPay:'Estimated pay: {0}',rpOff:'day off'}
+  rpTitle:'Hours report',rpTotal:'Total so far: {0} h',rpTotalM:'{0} total: {1} h',rpOf:' of {0} projected',rpPay:'Estimated pay: {0}',rpOff:'day off'}
 };
 const INFO={
 es:{total:['Acumulado hasta hoy','Las horas que llevas trabajadas este mes, sumadas día a día hasta hoy (incluido hoy).','Debajo ves cuántas tendrás al cerrar el mes si trabajas los días que faltan con tu horario. En meses pasados se muestra el total del mes; en meses que no han llegado, lo previsto.'],
@@ -410,6 +421,13 @@ es:{total:['Acumulado hasta hoy','Las horas que llevas trabajadas este mes, suma
   q1:['1ra quincena','Del día 1 al 15. El número grande es lo acumulado hasta hoy y "de" es lo previsto para toda la quincena. La barra muestra el avance.'],
   q2:['2da quincena','Del día 16 al último día del mes. El número grande es lo acumulado hasta hoy y "de" es lo previsto para toda la quincena.'],
   cal:['Calendario','Toca un día para marcarlo como trabajado o libre. Verde es la 1ra quincena y coral la 2da. Desliza a los lados para cambiar de mes.','Los días que todavía no llegan se ven más claros: son previstos y aún no suman. Un día rayado es un día de trabajo que marcaste libre. Si un día tuvo otro horario, sus horas aparecen debajo del número. El aro marca hoy.'],
+  cal_week:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada fila es una semana de pago y tiene su tarjeta arriba, del mismo color; la semana actual lleva un borde. Desliza a los lados para cambiar de mes.','Las semanas se cuentan completas: si una empieza o termina en otro mes, esos días se ven más tenues y también suman en su semana. Por eso la suma de las semanas puede ser distinta al total del mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
+  cal_two:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada período de pago son dos filas del mismo color y tiene su tarjeta arriba; el período actual lleva un borde. Desliza a los lados para cambiar de mes.','Los períodos se cuentan completos: si uno empieza o termina en otro mes, esos días también suman en su tarjeta. Por eso la suma de los períodos puede ser distinta al total del mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
+  reg_two:['Registro','Los días hasta hoy, del más reciente al más antiguo, agrupados por período de pago completo.','"Acumulado" es lo que llevabas en ese período al terminar el día. Toca un día para corregirlo. Con Compartir envías el reporte con el total de cada período.'],
+  pd:['Primer día de un período de pago','Busca en tu recibo de pago la fecha en que empieza el período (no el día en que te pagan) y ponla aquí. Sirve cualquier período, actual o pasado: desde esa fecha la app cuenta de 14 en 14 días.','Las filas del calendario empiezan en ese mismo día de la semana.'],
+  cal_month:['Calendario','Toca un día para marcarlo como trabajado o libre. Desliza a los lados para cambiar de mes.','Los días que todavía no llegan se ven más claros: son previstos y aún no suman. Un día rayado es un día de trabajo que marcaste libre. Si un día tuvo otro horario, sus horas aparecen debajo del número. El aro marca hoy.'],
+  reg_week:['Registro','Los días hasta hoy, del más reciente al más antiguo, agrupados por semana de pago completa.','"Acumulado" es lo que llevabas en esa semana al terminar el día. Toca un día para corregirlo. Con Compartir envías el reporte con el total de cada semana.'],
+  pay:['Cada cuánto te pagan','Elige cómo se agrupan tus horas: por semana, cada dos semanas (14 días fijos), por quincena (del 1 al 15 y del 16 al último día) o por mes completo.','Puedes cambiarlo cuando quieras: tus días marcados no se modifican, solo cambia cómo se suman.'],
   reg:['Registro','Los días del mes hasta hoy, del más reciente al más antiguo, con sus horas.','"Acumulado" es el total del mes que llevabas al terminar ese día. Toca un día para corregirlo. Con Compartir envías el reporte del mes.'],
   year:['Vista del año','Cada cuadro es un mes. Los meses pasados muestran su total, el mes actual lo acumulado hasta hoy y los que no han llegado (más claros) lo previsto.','Toca un mes para ver su detalle.'],
   est:['Cómo marcar un día','Día trabajado: cuenta las horas entre la entrada y la salida. Vienen puestas las de Ajustes; cámbialas si ese día fue distinto.','Día libre: no suma horas.'],
@@ -417,13 +435,20 @@ es:{total:['Acumulado hasta hoy','Las horas que llevas trabajadas este mes, suma
   t1:['Entrada','La hora a la que normalmente empiezas a trabajar.'],t2:['Salida','La hora a la que normalmente terminas.'],
   br:['Descanso sin pagar','Minutos de almuerzo o descanso que no se cobran. Se restan de cada día trabajado.','Ejemplo: entrada 6:00, salida 16:00 y 30 minutos de descanso = 9:30 horas.'],
   dias:['Días de trabajo','Los días de la semana en que trabajas normalmente. Esos días se cuentan solos con tu horario; los demás quedan libres.'],
-  rate:['Pago por hora','Opcional. Si lo escribes, la app calcula cuánto llevas ganado en cada quincena. Es solo una estimación: no incluye horas extra, impuestos ni descuentos.'],
+  rate:['Pago por hora','Opcional. Si lo escribes, la app calcula cuánto llevas ganado en cada período de pago. Es solo una estimación: no incluye horas extra, impuestos ni descuentos.'],
   up:['Actualizaciones','La app revisa si hay una versión nueva cada vez que la abres. Si la hay, verás un punto coral en tu botón de perfil.','Toca "Descargar e instalar": se baja el archivo, lo abres y tocas Actualizar. Tus datos se conservan.']},
 en:{total:['Worked so far','The hours you have worked this month, added up day by day through today.','Below it you see the month total if you work the remaining workdays on your schedule. Past months show their total; months that haven\'t started show the projection.'],
   totalY:['Year so far','The hours worked this year through today. Below it is the projected total if you work the remaining workdays on your schedule.'],
   q1:['1st half','Days 1 to 15. The big number is what you have worked so far, and "of" is the projection for the whole period. The bar shows your progress.'],
   q2:['2nd half','Day 16 to the end of the month. The big number is what you have worked so far, and "of" is the projection for the whole period.'],
   cal:['Calendar','Tap a day to mark it as worked or as a day off. Green is the 1st half of the month, coral the 2nd. Swipe sideways to change months.','Upcoming days are lighter: they are projected and don\'t count yet. A striped day is a workday you marked off. If a day had different hours, they appear under the date. The ring marks today.'],
+  cal_week:['Calendar','Tap a day to mark it as worked or as a day off. Each row is a pay week and has its card above, in the same color; the current week is outlined. Swipe sideways to change months.','Weeks are counted whole: if one starts or ends in another month, those days look fainter and still count in their week. That is why the weeks may not add up to the month total.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
+  cal_two:['Calendar','Tap a day to mark it as worked or as a day off. Each pay period is two rows of the same color and has its card above; the current period is outlined. Swipe sideways to change months.','Periods are counted whole: if one starts or ends in another month, those days also count in its card. That is why the periods may not add up to the month total.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
+  reg_two:['Log','The days through today, most recent first, grouped by full pay period.','"Total" is the period total at the end of that day. Tap a day to correct it. Use Share to send the report with each period\'s total.'],
+  pd:['First day of a pay period','Look at your pay stub for the date the period starts (not the day you get paid) and enter it here. Any period works, current or past: the app counts every 14 days from that date.','Calendar rows start on that same day of the week.'],
+  cal_month:['Calendar','Tap a day to mark it as worked or as a day off. Swipe sideways to change months.','Upcoming days are lighter: they are projected and don\'t count yet. A striped day is a workday you marked off. If a day had different hours, they appear under the date. The ring marks today.'],
+  reg_week:['Log','The days through today, most recent first, grouped by full pay week.','"Total" is the week total at the end of that day. Tap a day to correct it. Use Share to send the report with each week\'s total.'],
+  pay:['How often you are paid','Choose how your hours are grouped: by week, every two weeks (a fixed 14 days), twice a month (1st to 15th and 16th to the end) or by full month.','You can change it any time: your marked days stay the same, only the way they are added up changes.'],
   reg:['Log','The days of the month through today, most recent first, with their hours.','"Total" is the month total at the end of that day. Tap a day to correct it. Use Share to send the month report.'],
   year:['Year view','Each tile is a month. Past months show their total, the current month shows hours so far, and months that haven\'t started (lighter) show the projection.','Tap a month for its details.'],
   est:['Marking a day','Worked: counts the hours between clock-in and clock-out. They start with your usual times from Settings; change them if that day was different.','Day off: adds no hours.'],
@@ -436,6 +461,7 @@ en:{total:['Worked so far','The hours you have worked this month, added up day b
 };
 // notas de cada versión en los dos idiomas / release notes in both languages
 const CHANGELOG=[
+  ['1.5.0','2026-12-16',{es:['Elige cada cuánto te pagan: cada semana, cada dos semanas, cada quincena o cada mes. Está en Ajustes, en Pago','Una tarjeta por semana o por período de 14 días, y los que cruzan de un mes a otro se cuentan completos','La semana puede empezar cualquier día'],en:['Choose how often you are paid: every week, every two weeks, twice a month or every month. It is in Settings, under Pay','One card per week or 14-day period, and those that cross into another month are counted whole','The week can start on any day']}],
   ['1.4.2','2026-12-12',{es:['Arreglo definitivo: la pantalla se ajusta encima del teclado y el campo que llenas queda a la vista'],en:['Proper fix: the screen fits above the keyboard and the field you are filling stays in view']}],
   ['1.4.1','2026-12-12',{es:['El teclado ya no tapa el campo que estás llenando (por ejemplo, Pago por hora en Ajustes)'],en:['The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)']}],
   ['1.4.0','2026-12-12',{es:['La app ahora está en español e inglés y usa el idioma del teléfono; puedes cambiarlo en Ajustes','Ajustes, Respaldo, Actualizaciones y Acerca de son pantallas separadas','Bienvenida inicial para configurar tu horario en segundos','Respaldo más fácil: guardar, enviar o restaurar desde un archivo, y borrar todos los datos','Pago por hora opcional para ver cuánto llevas ganado','Compartir el reporte del mes desde Registro','Botón "Ir a hoy" y cambio de mes deslizando el calendario','La semana puede empezar en lunes o domingo','Modo oscuro y fuentes incluidas, sin necesidad de internet'],
@@ -454,24 +480,34 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const A=window.Android;
 const CHANNEL=(A&&A.channel)?A.channel():'web';
 const SYS=(navigator.language||'en').toLowerCase().startsWith('es')?'es':'en';
-const DEF={nm:'',t1:'08:00',t2:'17:00',br:0,d:[1,1,1,1,1,0,0],lang:'auto',ws:'auto',rate:0,cur:'USD'};
+const DEF={nm:'',t1:'08:00',t2:'17:00',br:0,d:[1,1,1,1,1,0,0],lang:'auto',ws:'auto',rate:0,cur:'USD',pay:'half',pd:''};
 let S=null,FIRST=false;
 try{const s=JSON.parse(localStorage.getItem('horasApp')||'null');if(s&&s.cfg)S={cfg:{...DEF,...s.cfg},rec:s.rec||{}}}catch(e){}
 if(!S){S={cfg:{...DEF},rec:{}};FIRST=true}
+const PAYS=['week','two','half','month'];   // período de pago / pay period
+const pLen=()=>({week:7,two:14})[S.cfg.pay]||0;   // largo fijo en días; 0 = sigue el mes / fixed length in days; 0 = follows the month
 const store=()=>{try{localStorage.setItem('horasApp',JSON.stringify(S))}catch(e){}};
 let LANG='es',WS=1;
 const t=(k,...a)=>{let s=(STR[LANG]&&STR[LANG][k])??STR.es[k]??k;a.forEach((v,i)=>s=s.split(`{${i}}`).join(v));return s};
 const pl=(n,one,many)=>`${n} ${t(n===1?one:many)}`;
+const low=s=>LANG==='es'?s.toLowerCase():s;                  // días y meses van en minúscula en español
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function setLang(){
   LANG=S.cfg.lang==='auto'?SYS:S.cfg.lang;WS=S.cfg.ws==='auto'?(LANG==='en'?0:1):+S.cfg.ws;
+  // cada dos semanas: las filas del calendario empiezan el mismo día que el período / rows start on the period's weekday
+  if(S.cfg.pay==='two'){if(!S.cfg.pd){S.cfg.pd=thisWeek();store()}WS=new Date(...ymd(S.cfg.pd)).getDay()}
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   document.querySelectorAll('[data-tp]').forEach(e=>e.setAttribute('placeholder',t(e.dataset.tp)));
+  const wsOpts=`<option value="auto">${esc(t('auto'))}</option>`+Array.from({length:7},(_,i)=>`<option value="${(i+1)%7}">${esc(wdName(i,'long'))}</option>`).join('');
+  ['cWs','oWs'].forEach(id=>{$(id).innerHTML=wsOpts;$(id).value=String(S.cfg.ws)});
 }
 const now=new Date(),pad=n=>String(n).padStart(2,'0');
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const ymd=k=>{const[y,m,d]=k.split('-').map(Number);return[y,m-1,d]};
+const validDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&key(...(x=>[x.getFullYear(),x.getMonth(),x.getDate()])(new Date(...ymd(k))))===k;
+const thisWeek=()=>{const x=new Date(NY,NM,now.getDate()-col(NY,NM,now.getDate()));return key(x.getFullYear(),x.getMonth(),x.getDate())};   // primer día de esta semana
 const TODAY=key(now.getFullYear(),now.getMonth(),now.getDate());
 const NY=now.getFullYear(),NM=now.getMonth();
 let Y=NY,M=NM,VIEW='vMes';
@@ -506,17 +542,27 @@ function day(y,m,d){
   const wk=kind==='n'||kind==='h';
   return{k,d,y,m,w:wd(y,m,d),kind,sch,wk,min,a,b,custom,past:k<=TODAY};
 }
-function month(y,m){
-  const n=lastDay(y,m),q=[0,1].map(()=>({min:0,mp:0,w:0,wp:0,l:0,days:[]}));
-  for(let d=1;d<=n;d++){const x=day(y,m,d),z=q[d<=15?0:1];z.days.push(x);z.min+=x.min;if(x.past)z.mp+=x.min;
-    if(x.wk){z.w++;if(x.past)z.wp++}else if(x.kind==='l'&&x.sch)z.l++}
-  const s=k=>q[0][k]+q[1][k];
-  return{n,q,min:s('min'),mp:s('mp'),w:s('w'),wp:s('wp'),l:s('l'),st:mState(y,m)};
+// días a..b contados desde el mes y/m; pueden salirse del mes / may run into neighbouring months
+const range=(y,m,a,b)=>Array.from({length:b-a+1},(_,i)=>{const x=new Date(y,m,a+i);return day(x.getFullYear(),x.getMonth(),x.getDate())});
+function sum(days){const z={min:0,mp:0,w:0,wp:0,l:0,days};
+  days.forEach(x=>{z.min+=x.min;if(x.past)z.mp+=x.min;if(x.wk){z.w++;if(x.past)z.wp++}else if(x.kind==='l'&&x.sch)z.l++});
+  return z}
+// períodos de pago del mes; las semanas van completas / pay periods of the month; weeks are whole
+function periods(y,m,n){
+  if(S.cfg.pay==='month')return[{...sum(range(y,m,1,n)),alt:false}];
+  if(S.cfg.pay==='half')return[{...sum(range(y,m,1,15)),alt:false},{...sum(range(y,m,16,n)),alt:true}];
+  const q=[],len=pLen(),dayNo=(...x)=>Date.UTC(...x)/864e5,mod=(a,b)=>((a%b)+b)%b;
+  const from=len===14?dayNo(...ymd(S.cfg.pd)):dayNo(y,m,1-col(y,m,1));
+  for(let a=1-mod(dayNo(y,m,1)-from,len);a<=n;a+=len){const z=sum(range(y,m,a,a+len-1)),k0=z.days[0].k,k1=z.days[len-1].k;
+    // color fijo por período, igual en los dos meses que toca / same colour in both months it touches
+    z.alt=mod(Math.floor((dayNo(y,m,a)-(len===14?from:0))/len),2)===1;z.st=k1<TODAY?'past':k0>TODAY?'fut':'cur';q.push(z)}
+  return q;
 }
+function month(y,m){const n=lastDay(y,m);return{n,q:periods(y,m,n),...sum(range(y,m,1,n)),st:mState(y,m)}}
 
 // ---------- pantalla / rendering ----------
 function hero(st,acum,prev,wp,w,isYear){
-  $('hL').textContent=st==='cur'?t('heroCur'):st==='past'?t(isYear?'heroPastY':'heroPastM'):t('heroFut');
+  $('hL').textContent=st==='cur'?t(!isYear&&pLen()?'heroCurM':'heroCur'):st==='past'?t(isYear?'heroPastY':'heroPastM'):t('heroFut');
   $('hN').textContent=hm(st==='cur'?acum:prev);
   const pay=money(st==='cur'?acum:prev);
   $('hD').textContent=(st==='cur'?t('lineCur',hm(prev),wp,pl(w,'day1','dayN')):st==='past'?pl(w,'wday1','wdayN'):pl(w,'wkday1','wkdayN'))+(pay?` · ${pay}`:'');
@@ -526,13 +572,35 @@ function subtitle(){
   const atNow=VIEW==='vAno'?Y===NY:(Y===NY&&M===NM);
   $('hS').innerHTML=atNow?esc(S.cfg.nm||t('schedule',clock(S.cfg.t1),clock(S.cfg.t2))):`<button class="tdy" id="goToday" type="button">${esc(t('goToday'))}</button>`;
 }
-const qLabel=(i,n)=>i?t('q2',n):t('q1');
-function qCards(r,info){return r.q.map((z,i)=>{
+const weekRange=z=>{const a=z.days[0],b=z.days[z.days.length-1];const f=new Intl.DateTimeFormat(LANG,{day:'numeric',month:'short'}),d0=new Date(a.y,a.m,a.d),d1=new Date(b.y,b.m,b.d);
+  return a.y===b.y?f.formatRange(d0,d1):`${f.format(d0)} – ${f.format(d1)}`};   // sin el año, que no cabe / no year, it doesn't fit
+// título de un período en el registro y el reporte / period heading in the log and the report
+const pTitle=(r,i)=>pLen()?t(S.cfg.pay==='week'?'weekL':'twoL',weekRange(r.q[i])):i?t('q2L',r.n):t('q1L');
+const bar=w=>`<div class="pr"><span style="width:${w}%"></span></div>`;
+function weekCard(r,z){
+  const cur=z.st==='cur'||(z.st==='fut'&&r.st==='cur'),pay=money(cur?z.mp:z.min);
+  return `<div class="q ${z.alt?'b':''} ${z.st==='cur'?'now':''}"><h3><span>${esc(weekRange(z))}</span></h3>
+  <div class="big T">${hm(cur?z.mp:z.min)}${cur&&z.days.length===7?`<small>/${hm(z.min)}</small>`:''}</div>
+  ${z.days.length===14?`<div class="r">${esc(cur?t('of',hm(z.min)):t('hours'))}</div>`:''}
+  <div class="r">${pay?`<b>${esc(pay)}</b>`:esc(cur?t('xOfY',z.wp,pl(z.w,'day1','dayN')):pl(z.w,'day1','dayN'))}</div>
+  ${bar(cur?pct(z.mp,z.min):z.st==='past'?100:0)}</div>`}
+function halfCard(r,z,i,info){
   const cur=r.st==='cur',pay=money(cur?z.mp:z.min);
-  return `<div class="q ${i?'b':''}"><h3><span>${esc(qLabel(i,r.n))}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="${esc(t('whatIs'))}"></button>`:''}</h3>
+  return `<div class="q ${z.alt?'b':''}"><h3><span>${esc(i?t('q2',r.n):t('q1'))}</span>${info?`<button class="i" type="button" data-i="q${i+1}" aria-label="${esc(t('whatIs'))}"></button>`:''}</h3>
   <div class="big T">${cur?`${hm(z.mp)}<small>${esc(t('of',hm(z.min)))}</small>`:hm(z.min)}</div>
   <div class="r">${esc(cur?t('xOfY',z.wp,pl(z.w,'day1','dayN')):pl(z.w,'wday1','wdayN'))}${z.l?' · '+esc(pl(z.l,'off1','offN')):''}${pay?` · <b>${esc(pay)}</b>`:''}</div>
-  <div class="pr"><span style="width:${cur?pct(z.mp,z.min):r.st==='past'?100:0}%"></span></div></div>`}).join('')}
+  ${bar(cur?pct(z.mp,z.min):r.st==='past'?100:0)}</div>`}
+// con pago mensual el encabezado ya muestra el período / with monthly pay the header already is the period
+function paintCards(el,r,info){
+  const wk=!!pLen();
+  el.className='qs'+(wk?' wk':'');el.style.display=S.cfg.pay==='month'?'none':'';
+  el.style.gridTemplateColumns=wk&&r.q.length!==4&&r.q.length!==2?'repeat(3,1fr)':'';
+  el.innerHTML=S.cfg.pay==='month'?'':r.q.map((z,i)=>wk?weekCard(r,z):halfCard(r,z,i,info)).join('');
+}
+function legend(){
+  const item=(bg,k)=>`<span><i style="background:${bg}"></i>${esc(t(k))}</span>`;
+  $('lgP').innerHTML=S.cfg.pay==='half'?item('var(--g)','lg1')+item('var(--c)','lg2'):item(pLen()?'linear-gradient(90deg,var(--g) 50%,var(--c) 50%)':'var(--g)','lgW');
+}
 let ROWS=6;
 function render(){
   const pfTxt=(S.cfg.nm||'').trim();
@@ -547,49 +615,50 @@ function render(){
     $('yr').innerHTML=ms.map((r,i)=>`<button type="button" class="mt ${r.st==='cur'?'now':r.st==='fut'?'fut':''}" data-m="${i}" aria-label="${esc(monthName(i))}: ${hm(r.st==='cur'?r.mp:r.min)}">
       <span class="n">${esc(monthShort(i))}</span><span class="v T">${hm(r.st==='cur'?r.mp:r.min)}</span>
       <span class="s">${esc(r.st==='cur'?t('of',hm(r.min)):r.st==='fut'?t('projected'):pl(r.w,'day1','dayN'))}</span>
-      <span class="bar"><span style="width:${r.q[0].min/max*100}%;background:var(--g)"></span><span style="width:${r.q[1].min/max*100}%;background:var(--c)"></span></span></button>`).join('');
+      <span class="bar">${(S.cfg.pay==='half'?r.q:[r]).map(z=>`<span style="width:${z.min/max*100}%;background:var(${z.alt?'--c':'--g'})"></span>`).join('')}</span></button>`).join('');
     return;
   }
   const r=month(Y,M);
   $('hT').textContent=`${monthName(M)} ${Y}`;hero(r.st,r.mp,r.min,r.wp,r.w,false);
   if(VIEW==='vReg'){renderReg(r);return}
-  $('qs').innerHTML=qCards(r,true);
+  paintCards($('qs'),r,true);legend();
   const first=col(Y,M,1);ROWS=Math.ceil((first+r.n)/7);
   let c='';for(let k=0;k<7;k++){const mi=(k+WS+6)%7;c+=`<div class="h" aria-hidden="true">${wdLetter(mi)}</div>`}
-  c+='<div class="d e"></div>'.repeat(first);
-  r.q.forEach((z,qi)=>z.days.forEach(x=>{
-    const cls=(x.wk?'w':x.kind==='l'&&x.sch?'l':'')+(qi?' q2':'')+(x.w>4?' we':'')+(x.k===TODAY?' t':'')+(x.past?'':' fu');
+  if(!pLen())c+='<div class="d e"></div>'.repeat(first);
+  const g0=new Date(Y,M,1-first),g1=new Date(Y,M,ROWS*7-first);   // solo las semanas de este mes / only this month's weeks
+  r.q.forEach(z=>z.days.forEach(x=>{const dt=new Date(x.y,x.m,x.d);if(dt<g0||dt>g1)return;
+    const cls=(x.wk?'w':x.kind==='l'&&x.sch?'l':'')+(z.alt?' q2':'')+(x.m!==M?' out':'')+(x.w>4?' we':'')+(x.k===TODAY?' t':'')+(x.past?'':' fu');
     const sub=x.wk&&x.custom?hm(x.min):x.kind==='l'&&x.sch?t('cellOff'):'';
-    c+=`<button type="button" class="d ${cls}" data-d="${x.d}" aria-label="${esc(dayTitle(Y,M,x.d))}: ${esc(x.wk?t('worked')+' '+hm(x.min):t('dayOff'))}">${x.d}${sub?`<small>${esc(sub)}</small>`:''}</button>`}));
+    c+=`<button type="button" class="d ${cls}" data-k="${x.k}" aria-label="${esc(dayTitle(x.y,x.m,x.d))}: ${esc(x.wk?t('worked')+' '+hm(x.min):t('dayOff'))}">${x.d}${sub?`<small>${esc(sub)}</small>`:''}</button>`}));
   $('cal').innerHTML=c;fitCal();
 }
 function fitCal(){
   const w=$('calw'),cal=$('cal');if(!w.clientHeight)return;
-  const gap=6,leg=34,head=18;
-  const sz=Math.max(28,Math.floor(Math.min((w.clientWidth-gap*6)/7,(w.clientHeight-leg-head-gap*ROWS)/ROWS,64)));
+  const gap=6,leg=52,head=18;                              // leg: leyenda + margen superior
+  const sz=Math.max(28,Math.floor(Math.min((w.clientWidth-12-gap*6)/7,(w.clientHeight-leg-head-gap*ROWS)/ROWS,64)));
   cal.style.gridTemplateColumns=`repeat(7,${sz}px)`;cal.style.gridTemplateRows=`${head}px repeat(${ROWS},${sz}px)`;
   cal.querySelectorAll('.d').forEach(d=>d.style.fontSize=sz<40?'14px':sz>54?'18px':'');
 }
 const calRO=new ResizeObserver(fitCal);calRO.observe($('calw'));
 function regRows(r){let acc=0;const rows=[];
-  r.q.forEach((z,qi)=>z.days.forEach(x=>{if(!x.past)return;if(!x.wk&&!(x.kind==='l'&&x.sch))return;acc+=x.min;rows.push({x,qi,acc})}));return rows}
+  r.q.forEach((z,qi)=>{if(pLen())acc=0;z.days.forEach(x=>{if(!x.past)return;if(!x.wk&&!(x.kind==='l'&&x.sch))return;acc+=x.min;rows.push({x,qi,acc})})});return rows}
 function renderReg(r){
   const rows=regRows(r),left=r.min-r.mp;
   if(!rows.length){$('reg').innerHTML=`<p class="rnote">${esc(r.st==='fut'?t('regNotYet'):t('regEmpty'))}</p>`+(r.min?`<p class="rnote">${esc(t('regProj',hm(r.min)))}</p>`:'');return}
   let h=`<table class="rg"><thead><tr><th>${esc(t('colDay'))}</th><th>${esc(t('colTime'))}</th><th>${esc(t('colHours'))}</th><th>${esc(t('colTotal'))}</th></tr></thead><tbody>`,cq=-1;
   rows.slice().reverse().forEach(({x,qi,acc})=>{
-    if(qi!==cq){cq=qi;const z=r.q[qi];h+=`<tr class="qh ${qi?'b':''}"><td colspan="2">${esc(qi?t('q2L',r.n):t('q1L'))}</td><td colspan="2" style="text-align:right">${hm(z.mp)} h${money(z.mp)?' · '+esc(money(z.mp)):''}</td></tr>`}
-    h+=`<tr data-d="${x.d}" class="${x.k===TODAY?'td':''} ${x.wk?'':'lb'}"><td>${esc(wdName(x.w,'short'))} <b>${x.d}</b>${x.k===TODAY?` <small>${esc(t('today'))}</small>`:''}</td><td>${x.wk?esc(clock(x.a)+'–'+clock(x.b)):esc(t('dayOff'))}</td><td>${x.wk?hm(x.min):'–'}</td><td>${hm(acc)}</td></tr>`});
+    if(qi!==cq&&S.cfg.pay!=='month'){cq=qi;const z=r.q[qi];h+=`<tr class="qh ${z.alt?'b':''}"><td colspan="2">${esc(pTitle(r,qi))}</td><td colspan="2" style="text-align:right">${hm(z.mp)} h${money(z.mp)?' · '+esc(money(z.mp)):''}</td></tr>`}
+    h+=`<tr data-k="${x.k}" class="${x.k===TODAY?'td':''} ${x.wk?'':'lb'}"><td>${esc(wdName(x.w,'short'))} <b>${x.d}</b>${x.m!==M?` <small>${esc(low(monthShort(x.m)))}</small>`:''}${x.k===TODAY?` <small>${esc(t('today'))}</small>`:''}</td><td>${x.wk?esc(clock(x.a)+'–'+clock(x.b)):esc(t('dayOff'))}</td><td>${x.wk?hm(x.min):'–'}</td><td>${hm(acc)}</td></tr>`});
   h+='</tbody></table>';
   if(left>0)h+=`<p class="rnote">${esc(t('regLeft',hm(left),hm(r.min)))}</p>`;
   $('reg').innerHTML=h;
 }
 function reportText(){
   const r=month(Y,M),rows=regRows(r),L=[t('rpTitle')+(S.cfg.nm?' · '+S.cfg.nm:''),`${monthName(M)} ${Y}`];
-  [0,1].forEach(qi=>{const z=r.q[qi],rs=rows.filter(o=>o.qi===qi);if(!rs.length)return;
-    L.push('',`${qi?t('q2L',r.n):t('q1L')}: ${hm(z.mp)} h${money(z.mp)?' · '+money(z.mp):''}`);
-    rs.forEach(({x})=>L.push(`  ${wdName(x.w,'short')} ${x.d}: ${x.wk?`${clock(x.a)}–${clock(x.b)} = ${hm(x.min)}`:t('rpOff')}`))});
-  L.push('',t('rpTotal',hm(r.mp))+(r.st==='cur'?t('rpOf',hm(r.min)):''));
+  r.q.forEach((z,qi)=>{const rs=rows.filter(o=>o.qi===qi);if(!rs.length)return;
+    L.push('');if(S.cfg.pay!=='month')L.push(`${pTitle(r,qi)}: ${hm(z.mp)} h${money(z.mp)?' · '+money(z.mp):''}`);
+    rs.forEach(({x})=>L.push(`  ${wdName(x.w,'short')} ${x.d}${x.m!==M?' '+low(monthShort(x.m)):''}: ${x.wk?`${clock(x.a)}–${clock(x.b)} = ${hm(x.min)}`:t('rpOff')}`))});
+  L.push('',(pLen()?t('rpTotalM',low(monthName(M)),hm(r.mp)):t('rpTotal',hm(r.mp)))+(r.st==='cur'?t('rpOf',hm(r.min)):''));
   if(money(r.mp))L.push(t('rpPay',money(r.mp)));
   return L.join('\n');
 }
@@ -606,9 +675,9 @@ let ED=null;
 const press=k=>[...$('shK').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
 function shTotal(){const m=spanMin($('shA').value,$('shB').value,S.cfg.br);
   $('shTot').textContent=m>0?t('counts',hm(m))+(S.cfg.br?t('minusBreak',S.cfg.br):''):t('badTime')}
-function openDay(d){
-  const x=day(Y,M,d);ED={k:x.k,sch:x.sch};
-  $('shT').textContent=dayTitle(Y,M,d);
+function openDay(k){
+  const[y,m,d]=k.split('-').map(Number),x=day(y,m-1,d);ED={k:x.k,sch:x.sch};
+  $('shT').textContent=dayTitle(x.y,x.m,x.d);
   $('shS').textContent=t(x.sch?'workSched':'offSched');
   $('shA').value=x.a;$('shB').value=x.b;press(x.wk?'w':'l');
   $('shH').style.display=x.wk?'block':'none';if(x.wk)shTotal();$('sh').classList.add('on');
@@ -624,18 +693,19 @@ $('shOk').onclick=()=>{const a=$('shA').value,b=$('shB').value;
   if(ED.sch&&a===S.cfg.t1&&b===S.cfg.t2)delete S.rec[ED.k];else S.rec[ED.k]={k:'h',a,b};
   store();closeSh();render();toast(t('saved'))};
 $('shX').onclick=closeSh;$('sh').onclick=e=>{if(e.target===$('sh'))closeSh()};
-$('cal').onclick=e=>{const b=e.target.closest('.d');if(b&&b.dataset.d)openDay(+b.dataset.d)};
-$('reg').onclick=e=>{const r=e.target.closest('tr[data-d]');if(r)openDay(+r.dataset.d)};
+$('cal').onclick=e=>{const b=e.target.closest('.d');if(b&&b.dataset.k)openDay(b.dataset.k)};
+$('reg').onclick=e=>{const r=e.target.closest('tr[data-k]');if(r)openDay(r.dataset.k)};
 
 // ---------- detalle de mes / month detail ----------
 let MD=0;
 function openMonth(m){MD=m;const r=month(Y,m);
   $('mdT').textContent=`${monthName(m)} ${Y}`;$('mdN').textContent=`${hm(r.st==='cur'?r.mp:r.min)} h`;
   $('mdS').textContent=t('mdSub',pl(r.w,'wday1','wdayN'),hm(r.mp));
-  $('mdQ').innerHTML=qCards(r,false);
-  const rows=[[t('mdH1'),hm(r.q[0].min)],[t('mdH2'),hm(r.q[1].min)],[t('mdW'),r.w],[t('mdL'),r.l]];
+  paintCards($('mdQ'),r,false);
+  const rows=[[t('mdW'),r.w],[t('mdL'),r.l]];
+  if(S.cfg.pay==='half')rows.unshift([t('mdH1'),hm(r.q[0].min)],[t('mdH2'),hm(r.q[1].min)]);
   if(money(r.min))rows.push([t('mdPay'),money(r.st==='cur'?r.mp:r.min)]);
-  const odd=[];r.q.forEach(z=>z.days.forEach(x=>{if((x.wk&&x.custom)||(x.kind==='l'&&x.sch))odd.push(x)}));
+  const odd=r.days.filter(x=>(x.wk&&x.custom)||(x.kind==='l'&&x.sch));
   $('mdB').innerHTML=rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')
     +odd.map(x=>`<tr><td>${esc(wdName(x.w,'short'))} ${x.d} · ${esc(x.wk?t('worked'):t('dayOff'))}</td><td>${x.wk?esc(`${clock(x.a)}–${clock(x.b)} = ${hm(x.min)}`):'–'}</td></tr>`).join('');
   $('md').classList.add('on')}
@@ -675,6 +745,9 @@ function fillAj(){
   $('cLang').value=S.cfg.lang;$('cNm').value=S.cfg.nm||'';$('cT1').value=S.cfg.t1;$('cT2').value=S.cfg.t2;$('cBr').value=S.cfg.br||0;
   $('cWs').value=String(S.cfg.ws);$('cRate').value=S.cfg.rate||'';
   $('cCur').innerHTML=CUR.map(c=>`<option value="${c}">${c}</option>`).join('');$('cCur').value=S.cfg.cur||'USD';
+  $('cPay').value=S.cfg.pay;$('cPayN').hidden=!pLen();$('cWsF').hidden=$('cPdF').hidden=false;
+  $(S.cfg.pay==='two'?'cWsF':'cPdF').hidden=true;$('cPd').value=S.cfg.pd;
+  $('cPayN').textContent=S.cfg.pay==='two'?t('payTwoN',weekRange(periods(NY,NM,lastDay(NY,NM)).find(z=>z.st==='cur'))):t('payWeekN',...[6,5].map(o=>low(wdName((WS+o)%7,'long'))));
   $('cDay').textContent=t('normalDay',hm(planMin()));$('cDays').innerHTML=dayBtns(S.cfg.d);
 }
 const saveAj=()=>{store();fillAj();render()};
@@ -684,6 +757,8 @@ $('cT1').onchange=e=>{if(e.target.value){S.cfg.t1=e.target.value;saveAj()}};
 $('cT2').onchange=e=>{if(e.target.value){S.cfg.t2=e.target.value;saveAj()}};
 $('cBr').onchange=e=>{S.cfg.br=Math.max(0,Math.min(240,Math.round(+e.target.value||0)));saveAj()};
 $('cWs').onchange=e=>{S.cfg.ws=e.target.value==='auto'?'auto':+e.target.value;setLang();saveAj()};
+$('cPay').onchange=e=>{S.cfg.pay=e.target.value;setLang();saveAj()};
+$('cPd').onchange=e=>{if(validDay(e.target.value)){S.cfg.pd=e.target.value;setLang()}saveAj()};
 $('cRate').onchange=e=>{S.cfg.rate=Math.max(0,Math.round((+e.target.value||0)*100)/100);saveAj()};
 $('cCur').onchange=e=>{S.cfg.cur=e.target.value;saveAj()};
 $('cDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cfg.d[+b.dataset.i]^=1;saveAj()};
@@ -705,7 +780,7 @@ $('bSave').onclick=async()=>{
 $('bShare').onclick=()=>{if(A&&A.shareFile){A.shareFile(backupJSON(),backupName());return}shareText(backupJSON())};
 function parseBackup(txt){const s=JSON.parse(txt);if(!s||!s.cfg||!s.rec||!Array.isArray(s.cfg.d))throw 0;
   const c=s.cfg,out={cfg:{...DEF,nm:String(c.nm||'').slice(0,60),t1:/^\d\d:\d\d$/.test(c.t1)?c.t1:DEF.t1,t2:/^\d\d:\d\d$/.test(c.t2)?c.t2:DEF.t2,br:Math.max(0,Math.min(240,+c.br||0)),
-    d:Array.from({length:7},(_,i)=>c.d[i]?1:0),lang:['auto','es','en'].includes(c.lang)?c.lang:S.cfg.lang,ws:c.ws===0||c.ws===1?c.ws:'auto',rate:Math.max(0,+c.rate||0),cur:CUR.includes(c.cur)?c.cur:'USD'},rec:{}};
+    d:Array.from({length:7},(_,i)=>c.d[i]?1:0),lang:['auto','es','en'].includes(c.lang)?c.lang:S.cfg.lang,ws:Number.isInteger(c.ws)&&c.ws>=0&&c.ws<=6?c.ws:'auto',pay:PAYS.includes(c.pay)?c.pay:DEF.pay,pd:validDay(String(c.pd))?c.pd:'',rate:Math.max(0,+c.rate||0),cur:CUR.includes(c.cur)?c.cur:'USD'},rec:{}};
   for(const[k,v]of Object.entries(s.rec))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&'nhfl'.includes(v.k))out.rec[k]=v.k==='h'?{k:'h',a:String(v.a),b:String(v.b)}:{k:v.k==='n'?'n':'l'};
   return out}
 async function restoreFrom(txt){let s;try{s=parseBackup(txt)}catch(e){$('bMsg').textContent=t('bkBad');return}
@@ -734,7 +809,7 @@ function showLog(){
   CHANGELOG.forEach(([v,d,n])=>list.push(relHtml(v,d,n[LANG]||n.es)));
   $('upLog').innerHTML=list.join('');
 }
-function paintUp(){
+function paintUp(){if(!UPD)return;
   $('upCur').textContent=VERSION;
   const nw=LATEST&&vcmp(LATEST.tag_name,VERSION)>0,nv=LATEST?LATEST.tag_name.replace(/^v/,''):'';
   $('upSt').className='upst'+(nw?' new':'');$('upSt').textContent=LATEST?(nw?t('upNew',nv):t('upOk')):'';
@@ -754,16 +829,18 @@ $('upBtn').onclick=()=>{
 
 // ---------- bienvenida / onboarding ----------
 let OD=[...DEF.d];
-function openOnboarding(){$('oLang').value=S.cfg.lang;$('oNm').value='';$('oT1').value=DEF.t1;$('oT2').value=DEF.t2;OD=[...DEF.d];$('oDays').innerHTML=dayBtns(OD);$('pOb').classList.add('on')}
+function openOnboarding(){$('oLang').value=S.cfg.lang;$('oNm').value='';$('oT1').value=DEF.t1;$('oT2').value=DEF.t2;OD=[...DEF.d];$('oDays').innerHTML=dayBtns(OD);$('oPay').value=DEF.pay;$('oWs').value=String(S.cfg.ws);$('oWsF').hidden=$('oPdF').hidden=true;$('oPd').value=thisWeek();$('pOb').classList.add('on')}
 $('oLang').onchange=e=>{S.cfg.lang=e.target.value;setLang();$('oDays').innerHTML=dayBtns(OD)};
+$('oPay').onchange=e=>{$('oWsF').hidden=e.target.value!=='week';$('oPdF').hidden=e.target.value!=='two'};
+$('oWs').onchange=e=>{S.cfg.ws=e.target.value==='auto'?'auto':+e.target.value;setLang();$('oDays').innerHTML=dayBtns(OD)};
 $('oDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;OD[+b.dataset.i]^=1;b.setAttribute('aria-pressed',!!OD[+b.dataset.i])};
 $('oGo').onclick=()=>{const a=$('oT1').value||DEF.t1,b=$('oT2').value||DEF.t2;
-  S.cfg={...S.cfg,nm:$('oNm').value.trim().slice(0,60),t1:a,t2:spanMin(a,b,0)>0?b:DEF.t2,d:OD.slice()};
+  S.cfg={...S.cfg,nm:$('oNm').value.trim().slice(0,60),t1:a,t2:spanMin(a,b,0)>0?b:DEF.t2,d:OD.slice(),pay:$('oPay').value,pd:$('oPay').value==='two'&&validDay($('oPd').value)?$('oPd').value:''};
   store();$('pOb').classList.remove('on');setLang();Y=NY;M=NM;setView('vMes')};
 
 // ---------- ayuda / info ----------
 document.addEventListener('click',e=>{const b=e.target.closest('.i');if(!b)return;e.stopPropagation();
-  const x=(INFO[LANG]||INFO.es)[b.dataset.i];if(!x)return;$('infoT').textContent=x[0];$('infoP').innerHTML=x.slice(1).map(p=>`<p>${esc(p)}</p>`).join('');$('info').classList.add('on')},true);
+  const I=INFO[LANG]||INFO.es,x=I[`${b.dataset.i}_${S.cfg.pay}`]||I[b.dataset.i];if(!x)return;$('infoT').textContent=x[0];$('infoP').innerHTML=x.slice(1).map(p=>`<p>${esc(p)}</p>`).join('');$('info').classList.add('on')},true);
 $('infoX').onclick=()=>$('info').classList.remove('on');$('info').onclick=e=>{if(e.target===$('info'))$('info').classList.remove('on')};
 $('ovX').onclick=()=>$('ov').classList.remove('on');
 

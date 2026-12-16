@@ -1,6 +1,6 @@
 # Control de Horas
 
-A simple Android time card. Set your usual schedule once and every workday counts automatically; you only tap the days that were different. See your running total for each pay period (*quincena*: the 1st–15th and the 16th–end of the month), day by day.
+A simple Android time card. Set your usual schedule once and every workday counts automatically; you only tap the days that were different. See your running total for each pay period (weekly, every two weeks, twice a month or monthly), day by day.
 
 Available in **Spanish and English** (follows the phone's language). No account, no ads, no tracking: everything stays on the phone.
 
@@ -17,14 +17,14 @@ Spanish screenshots are in [`docs/screenshots/es`](docs/screenshots/es). All scr
 ## Features
 
 - **Running total.** The main number is the hours worked so far, with the projected total and a progress bar.
-- **Pay periods.** Cards for the 1st–15th and the 16th–end, each with hours worked out of hours projected.
+- **Pay periods.** Choose how often you are paid: every week, every two weeks (14 days, counted from a date you set), twice a month (*quincena*: the 1st–15th and the 16th–end) or every month. Each period shows hours worked out of hours projected; weeks and 14-day periods that cross into another month are counted whole.
 - **One tap per day.** *Worked* (clock-in and clock-out prefilled, editable for that day) or *Day off*.
-- **Calendar.** Green for the first half, coral for the second; upcoming days lighter, days off striped, custom hours under the date. Swipe to change months; *Back to today* returns to the current month.
+- **Calendar.** Green and coral alternate by pay period; upcoming days lighter, days off striped, custom hours under the date. Swipe to change months; *Back to today* returns to the current month.
 - **Log.** Every day through today, most recent first, with its hours and the running total. Share the month report by any app.
 - **Year.** All 12 months at a glance; tap one for details.
 - **Hours and minutes.** Totals as `H:MM`, summed in minutes so nothing is lost to rounding.
 - **Optional extras.** Unpaid break subtracted from each worked day; hourly pay with estimated earnings in any common currency.
-- **Bilingual.** Spanish and English, automatic or chosen in Settings. Dates and times follow the language (e.g. `6:00 AM` vs `6:00`), and the week can start on Monday or Sunday.
+- **Bilingual.** Spanish and English, automatic or chosen in Settings. Dates and times follow the language (e.g. `6:00 AM` vs `6:00`), and the week can start on any day.
 - **Help everywhere.** An (i) next to each value explains it.
 - **Backup.** Save a backup file to the phone, send it to another app, restore it from a file or pasted text, or delete all data.
 - **Accessible and polished.** Edge-to-edge layout, dark mode, predictive back gesture, bundled fonts (works fully offline).
