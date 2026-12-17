@@ -61,8 +61,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 6p
 .q .pr{height:4px;border-radius:2px;background:var(--off);margin-top:5px;overflow:hidden}.q .pr span{display:block;height:100%;background:var(--g)}.q.b .pr span{background:var(--c)}
 .q .r{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q .r b{color:var(--ink);font-weight:700}
-.qs.wk{gap:6px}.qs.wk .q{padding:4px 6px 6px 8px;border-top-width:4px}.qs.wk .q.now{box-shadow:inset 0 0 0 2px var(--ink)}
-.qs.wk .q h3{font-size:12px}.qs.wk h3 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qs.wk .big{font-size:19px}.qs.wk .big small{font-size:12px;margin-left:2px}.qs.wk .pr{margin-top:3px}
+.qs.wk{gap:6px}.qs.wk .q{padding:4px 6px 6px 8px;border-top-width:4px;display:flex;flex-direction:column}.qs.wk .q.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.qs.wk .q h3{font-size:12px}.qs.wk h3 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qs.wk .big{font-size:19px}.qs.wk .big small{font-size:12px;margin-left:2px}.qs.wk .pr{margin-top:auto}.qs.wk .r{margin-bottom:3px}.qs.wk .om{line-height:13px;margin-top:-4px}
 .legend{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap;justify-content:center;margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .calw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;margin:0 -6px;padding:14px 6px 0;overflow-y:auto;touch-action:pan-y}
@@ -173,7 +173,7 @@ textarea.in{height:110px;padding:10px;font-size:13px}
 .ob .pbody{display:flex;flex-direction:column}
 .obh{background:var(--g);color:#fff;padding:calc(28px + var(--it)) 20px 22px}
 .obh h2{margin:0;font-size:30px}.obh p{margin:6px 0 0;color:var(--lime);font-size:15px}
-@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.qs.wk .big{font-size:18px}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
+@media(max-height:640px){.hero b{font-size:34px}.q .big{font-size:21px}.qs.wk .big{font-size:18px}.qs.wk .pr{display:none}.tt h1{font-size:21px}.d{font-size:14px}.d small{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style>
 </head>
@@ -361,7 +361,7 @@ es:{prev:'Anterior',next:'Siguiente',profile:'Perfil y opciones',whatIs:'Qué es
   lineCur:'de {0} previstas · {1} de {2}',schedule:'Horario {0}–{1}',goToday:'Ir a hoy',
   day1:'día',dayN:'días',wday1:'día trabajado',wdayN:'días trabajados',wkday1:'día de trabajo',wkdayN:'días de trabajo',off1:'libre',offN:'libres',
   q1:'1ra · 1–15',q2:'2da · 16–{0}',q1L:'1ra quincena · 1–15',q2L:'2da quincena · 16–{0}',of:'de {0}',xOfY:'{0} de {1}',
-  weekL:'Semana {0}',twoL:'Período {0}',lg1:'1ra',lg2:'2da',lgW:'Trabajado',lgUp:'Previsto',lgOff:'Libre',cellOff:'libre',
+  weekL:'Semana {0}',fromM:'{0} de {1}',twoL:'Período {0}',lg1:'1ra',lg2:'2da',lgW:'Trabajado',lgUp:'Previsto',lgOff:'Libre',cellOff:'libre',
   tabMonth:'Mes',tabLog:'Registro',tabYear:'Año',
   regHint:'Más reciente primero',share:'Compartir',colDay:'Día',colTime:'Horario',colHours:'Horas',colTotal:'Acumulado',today:'hoy',
   regNotYet:'Este mes todavía no empieza.',regEmpty:'Todavía no hay días registrados este mes.',regProj:'Previsto: {0} horas.',regLeft:'Faltan {0} horas previstas para cerrar el mes en {1}.',
@@ -390,7 +390,7 @@ en:{prev:'Previous',next:'Next',profile:'Profile and options',whatIs:'What is th
   lineCur:'of {0} projected · {1} of {2}',schedule:'Schedule {0}–{1}',goToday:'Back to today',
   day1:'day',dayN:'days',wday1:'day worked',wdayN:'days worked',wkday1:'workday',wkdayN:'workdays',off1:'day off',offN:'days off',
   q1:'1st · 1–15',q2:'2nd · 16–{0}',q1L:'1st half · 1–15',q2L:'2nd half · 16–{0}',of:'of {0}',xOfY:'{0} of {1}',
-  weekL:'Week of {0}',twoL:'Pay period {0}',lg1:'1st half',lg2:'2nd half',lgW:'Worked',lgUp:'Upcoming',lgOff:'Day off',cellOff:'off',
+  weekL:'Week of {0}',fromM:'{0} from {1}',twoL:'Pay period {0}',lg1:'1st half',lg2:'2nd half',lgW:'Worked',lgUp:'Upcoming',lgOff:'Day off',cellOff:'off',
   tabMonth:'Month',tabLog:'Log',tabYear:'Year',
   regHint:'Most recent first',share:'Share',colDay:'Day',colTime:'Time',colHours:'Hours',colTotal:'Total',today:'today',
   regNotYet:"This month hasn't started yet.",regEmpty:'No days logged this month yet.',regProj:'Projected: {0} hours.',regLeft:'{0} more hours projected, for a month total of {1}.',
@@ -421,8 +421,8 @@ es:{total:['Acumulado hasta hoy','Las horas que llevas trabajadas este mes, suma
   q1:['1ra quincena','Del día 1 al 15. El número grande es lo acumulado hasta hoy y "de" es lo previsto para toda la quincena. La barra muestra el avance.'],
   q2:['2da quincena','Del día 16 al último día del mes. El número grande es lo acumulado hasta hoy y "de" es lo previsto para toda la quincena.'],
   cal:['Calendario','Toca un día para marcarlo como trabajado o libre. Verde es la 1ra quincena y coral la 2da. Desliza a los lados para cambiar de mes.','Los días que todavía no llegan se ven más claros: son previstos y aún no suman. Un día rayado es un día de trabajo que marcaste libre. Si un día tuvo otro horario, sus horas aparecen debajo del número. El aro marca hoy.'],
-  cal_week:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada fila es una semana de pago y tiene su tarjeta arriba, del mismo color; la semana actual lleva un borde. Desliza a los lados para cambiar de mes.','Las semanas se cuentan completas: si una empieza o termina en otro mes, esos días se ven más tenues y también suman en su semana. Por eso la suma de las semanas puede ser distinta al total del mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
-  cal_two:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada período de pago son dos filas del mismo color y tiene su tarjeta arriba; el período actual lleva un borde. Desliza a los lados para cambiar de mes.','Los períodos se cuentan completos: si uno empieza o termina en otro mes, esos días también suman en su tarjeta. Por eso la suma de los períodos puede ser distinta al total del mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
+  cal_week:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada fila es una semana de pago y tiene su tarjeta arriba, del mismo color; la semana actual lleva un borde. Desliza a los lados para cambiar de mes.','Las semanas se cuentan completas: si una empieza o termina en otro mes, esos días se ven más tenues y también suman en su semana. Por eso la suma de las semanas puede ser distinta al total del mes; la tarjeta dice cuántas horas son del otro mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
+  cal_two:['Calendario','Toca un día para marcarlo como trabajado o libre. Cada período de pago son dos filas del mismo color y tiene su tarjeta arriba; el período actual lleva un borde. Desliza a los lados para cambiar de mes.','Los períodos se cuentan completos: si uno empieza o termina en otro mes, esos días también suman en su tarjeta. Por eso la suma de los períodos puede ser distinta al total del mes; la tarjeta dice cuántas horas son del otro mes.','Los días que todavía no llegan se ven más claros. Un día rayado es un día de trabajo que marcaste libre. El aro marca hoy.'],
   reg_two:['Registro','Los días hasta hoy, del más reciente al más antiguo, agrupados por período de pago completo.','"Acumulado" es lo que llevabas en ese período al terminar el día. Toca un día para corregirlo. Con Compartir envías el reporte con el total de cada período.'],
   pd:['Primer día de un período de pago','Busca en tu recibo de pago la fecha en que empieza el período (no el día en que te pagan) y ponla aquí. Sirve cualquier período, actual o pasado: desde esa fecha la app cuenta de 14 en 14 días.','Las filas del calendario empiezan en ese mismo día de la semana.'],
   cal_month:['Calendario','Toca un día para marcarlo como trabajado o libre. Desliza a los lados para cambiar de mes.','Los días que todavía no llegan se ven más claros: son previstos y aún no suman. Un día rayado es un día de trabajo que marcaste libre. Si un día tuvo otro horario, sus horas aparecen debajo del número. El aro marca hoy.'],
@@ -442,8 +442,8 @@ en:{total:['Worked so far','The hours you have worked this month, added up day b
   q1:['1st half','Days 1 to 15. The big number is what you have worked so far, and "of" is the projection for the whole period. The bar shows your progress.'],
   q2:['2nd half','Day 16 to the end of the month. The big number is what you have worked so far, and "of" is the projection for the whole period.'],
   cal:['Calendar','Tap a day to mark it as worked or as a day off. Green is the 1st half of the month, coral the 2nd. Swipe sideways to change months.','Upcoming days are lighter: they are projected and don\'t count yet. A striped day is a workday you marked off. If a day had different hours, they appear under the date. The ring marks today.'],
-  cal_week:['Calendar','Tap a day to mark it as worked or as a day off. Each row is a pay week and has its card above, in the same color; the current week is outlined. Swipe sideways to change months.','Weeks are counted whole: if one starts or ends in another month, those days look fainter and still count in their week. That is why the weeks may not add up to the month total.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
-  cal_two:['Calendar','Tap a day to mark it as worked or as a day off. Each pay period is two rows of the same color and has its card above; the current period is outlined. Swipe sideways to change months.','Periods are counted whole: if one starts or ends in another month, those days also count in its card. That is why the periods may not add up to the month total.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
+  cal_week:['Calendar','Tap a day to mark it as worked or as a day off. Each row is a pay week and has its card above, in the same color; the current week is outlined. Swipe sideways to change months.','Weeks are counted whole: if one starts or ends in another month, those days look fainter and still count in their week. That is why the weeks may not add up to the month total; the card shows how many hours are from the other month.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
+  cal_two:['Calendar','Tap a day to mark it as worked or as a day off. Each pay period is two rows of the same color and has its card above; the current period is outlined. Swipe sideways to change months.','Periods are counted whole: if one starts or ends in another month, those days also count in its card. That is why the periods may not add up to the month total; the card shows how many hours are from the other month.','Upcoming days are lighter. A striped day is a workday you marked off. The ring marks today.'],
   reg_two:['Log','The days through today, most recent first, grouped by full pay period.','"Total" is the period total at the end of that day. Tap a day to correct it. Use Share to send the report with each period\'s total.'],
   pd:['First day of a pay period','Look at your pay stub for the date the period starts (not the day you get paid) and enter it here. Any period works, current or past: the app counts every 14 days from that date.','Calendar rows start on that same day of the week.'],
   cal_month:['Calendar','Tap a day to mark it as worked or as a day off. Swipe sideways to change months.','Upcoming days are lighter: they are projected and don\'t count yet. A striped day is a workday you marked off. If a day had different hours, they appear under the date. The ring marks today.'],
@@ -461,6 +461,7 @@ en:{total:['Worked so far','The hours you have worked this month, added up day b
 };
 // notas de cada versión en los dos idiomas / release notes in both languages
 const CHANGELOG=[
+  ['1.5.1','2026-12-16',{es:['Las tarjetas que cruzan de un mes a otro dicen cuántas horas son del otro mes'],en:['Cards that cross into another month show how many hours are from the other month']}],
   ['1.5.0','2026-12-16',{es:['Elige cada cuánto te pagan: cada semana, cada dos semanas, cada quincena o cada mes. Está en Ajustes, en Pago','Una tarjeta por semana o por período de 14 días, y los que cruzan de un mes a otro se cuentan completos','La semana puede empezar cualquier día'],en:['Choose how often you are paid: every week, every two weeks, twice a month or every month. It is in Settings, under Pay','One card per week or 14-day period, and those that cross into another month are counted whole','The week can start on any day']}],
   ['1.4.2','2026-12-12',{es:['Arreglo definitivo: la pantalla se ajusta encima del teclado y el campo que llenas queda a la vista'],en:['Proper fix: the screen fits above the keyboard and the field you are filling stays in view']}],
   ['1.4.1','2026-12-12',{es:['El teclado ya no tapa el campo que estás llenando (por ejemplo, Pago por hora en Ajustes)'],en:['The keyboard no longer covers the field you are typing in (for example, Hourly pay in Settings)']}],
@@ -558,7 +559,7 @@ function periods(y,m,n){
     z.alt=mod(Math.floor((dayNo(y,m,a)-(len===14?from:0))/len),2)===1;z.st=k1<TODAY?'past':k0>TODAY?'fut':'cur';q.push(z)}
   return q;
 }
-function month(y,m){const n=lastDay(y,m);return{n,q:periods(y,m,n),...sum(range(y,m,1,n)),st:mState(y,m)}}
+function month(y,m){const n=lastDay(y,m);return{n,m,q:periods(y,m,n),...sum(range(y,m,1,n)),st:mState(y,m)}}
 
 // ---------- pantalla / rendering ----------
 function hero(st,acum,prev,wp,w,isYear){
@@ -577,12 +578,16 @@ const weekRange=z=>{const a=z.days[0],b=z.days[z.days.length-1];const f=new Intl
 // título de un período en el registro y el reporte / period heading in the log and the report
 const pTitle=(r,i)=>pLen()?t(S.cfg.pay==='week'?'weekL':'twoL',weekRange(r.q[i])):i?t('q2L',r.n):t('q1L');
 const bar=w=>`<div class="pr"><span style="width:${w}%"></span></div>`;
+// horas de la tarjeta que pertenecen al otro mes / hours in the card that belong to the other month
+function otherMonth(r,z,cur){const o=z.days.filter(x=>x.m!==r.m&&(x.past||!cur)),min=o.reduce((a,x)=>a+x.min,0);
+  return min?`<div class="r om">${esc(t('fromM',hm(min),low(monthShort(o[0].m))))}</div>`:''}
 function weekCard(r,z){
   const cur=z.st==='cur'||(z.st==='fut'&&r.st==='cur'),pay=money(cur?z.mp:z.min);
   return `<div class="q ${z.alt?'b':''} ${z.st==='cur'?'now':''}"><h3><span>${esc(weekRange(z))}</span></h3>
   <div class="big T">${hm(cur?z.mp:z.min)}${cur&&z.days.length===7?`<small>/${hm(z.min)}</small>`:''}</div>
   ${z.days.length===14?`<div class="r">${esc(cur?t('of',hm(z.min)):t('hours'))}</div>`:''}
   <div class="r">${pay?`<b>${esc(pay)}</b>`:esc(cur?t('xOfY',z.wp,pl(z.w,'day1','dayN')):pl(z.w,'day1','dayN'))}</div>
+  ${otherMonth(r,z,cur)}
   ${bar(cur?pct(z.mp,z.min):z.st==='past'?100:0)}</div>`}
 function halfCard(r,z,i,info){
   const cur=r.st==='cur',pay=money(cur?z.mp:z.min);

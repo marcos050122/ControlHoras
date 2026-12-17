@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Cards that cross into another month show how many hours are from the other month
+
 ## 1.5.0
 - Choose how often you are paid: every week, every two weeks (14 days), twice a month (1st-15th and 16th-end) or every month, in Settings or on the welcome screen
 - One card per week or 14-day period, and those that cross into another month are counted whole

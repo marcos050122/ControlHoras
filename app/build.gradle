@@ -1,8 +1,8 @@
 plugins { id 'com.android.application' }
 
 // Version comes from the release workflow (-PvName/-PvCode). Local builds use these defaults.
-def vName = project.findProperty('vName') ?: '1.5.0'
-def vCode = (project.findProperty('vCode') ?: '10500') as Integer
+def vName = project.findProperty('vName') ?: '1.5.1'
+def vCode = (project.findProperty('vCode') ?: '10501') as Integer
 
 // Signing key: never stored in the repository.
 // On GitHub it comes from secrets; locally from keystore.properties (ignored by git).
